@@ -30,6 +30,11 @@ print(json.dumps($expr, separators=(',', ':')))
 " <"$target"
 }
 
+# Fresh targets have no existing dict/list to merge into; still interpret markers.
+result="$(merged 'd["pi"]["packages"]' '{}' '{"pi":{"packages":["keep","!old"]}}')"
+[[ "$result" == '["keep"]' ]] ||
+  fail "fresh install wrote an exclusion marker into settings: $result"
+
 # A bang-prefixed item removes its match, and the marker itself is never added.
 result="$(merged 'd["packages"]' '{"packages": ["a", "b", "c"]}' '{"packages": ["!b"]}')"
 [[ "$result" == '["a","c"]' ]] ||

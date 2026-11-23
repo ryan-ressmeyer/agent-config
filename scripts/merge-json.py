@@ -34,16 +34,13 @@ def _unescape(value: str) -> str:
 
 
 def merge(target: Any, fragment: Any) -> Any:
-    if isinstance(target, dict) and isinstance(fragment, dict):
-        result = dict(target)
+    if isinstance(fragment, dict):
+        result = dict(target) if isinstance(target, dict) else {}
         for k, v in fragment.items():
-            if k in result:
-                result[k] = merge(result[k], v)
-            else:
-                result[k] = v
+            result[k] = merge(result.get(k), v)
         return result
-    if isinstance(target, list) and isinstance(fragment, list):
-        result = list(target)
+    if isinstance(fragment, list):
+        result = list(target) if isinstance(target, list) else []
         for item in fragment:
             if isinstance(item, str):
                 if item.startswith("!"):

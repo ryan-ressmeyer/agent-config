@@ -13,7 +13,7 @@
     "npm:pi-profile",
     "npm:pi-docparser",
     "npm:pi-updater",
-    "npm:@nguyenquangthai/pi-ask",
+    "!npm:@nguyenquangthai/pi-ask",
     "npm:pi-blackhole",
     "npm:@aliou/pi-processes",
     "git:github.com/edxeth/pi-subagents",
