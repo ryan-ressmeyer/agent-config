@@ -424,39 +424,12 @@ Smith & Jones (2019), Fig. 2 — best illustration of temporal sharpening:
 
 ### `manuscript-planning`
 
-**Purpose:** Collaborative dialogue to develop a high-impact manuscript plan from data + literature.
+**Purpose:** User-invoked (`/manuscript-planning`) collaborative planning: restructure a draft after a new result, plan a new paper from existing analyses, or audit the story.
 
-**Inputs:** Literature database, project codebase, experiment descriptions, user's research questions
-**Outputs:** Manuscript plan (user-specified format/location) + lab journal (append-only)
+**Inputs:** Analysis records, the manuscript draft, the ANSA literature graph, web search
+**Outputs:** Structural edits to the manuscript draft and design docs for new analyses. The draft is the plan; there is no separate plan file or journal.
 
-**Two artifacts:**
-
-1. **Manuscript plan** — Living outline of the paper. Bullet points and short sentences, not prose. Format and location are user-specified (markdown, LaTeX, etc.). Default: `manuscript-plan.md` in project root.
-
-2. **Lab journal** — Append-only record of everything tried: hypotheses, analyses, results, ad hoc thoughts, dead ends. Freeform entries, kept small. Links to scripts. Default: `lab-journal.md` in project root.
-
-**Core loop:**
-```
-User describes data / experiments / question
-  → Agent explores codebase and literature as needed
-  → Agent and user collaborate on direction and analysis design
-  → Agent writes and runs analysis scripts (via code tools + uv)
-  → Agent presents results and proposed interpretation TO USER
-  → User confirms, corrects, or redirects
-  → Agent logs work in lab journal
-  → Agent updates manuscript plan if warranted
-  → Repeat
-```
-
-**Modes:** Discovery, analysis collaboration, outline structuring, gap identification, future experiments, resume.
-
-**Key principles:**
-- Agent always returns to user for interpretation verification
-- Agent and user co-design analyses before the agent writes code
-- Impact is negotiated — agent asks about target journal/audience, doesn't assume
-- One question at a time during exploratory dialogue
-
-**Interfaces with code tools:** `python-environment`, `systematic-debugging`, `test-driven-development`
+**Session:** gather evidence → present an evidence brief → settle one decision at a time → edit the draft's structure as each decision settles. New analyses are designed in the session and run later through the project's analysis workflow.
 
 **See:** `manuscript-planning/SKILL.md` for full specification.
 
@@ -535,12 +508,9 @@ literature-review (orchestrator)
 └── theme-synthesize
 
 manuscript-planning
-├── database-search
-├── literature-review          (hand off when literature gaps found)
-├── theme-synthesize
-├── python-environment         (all script execution)
-├── systematic-debugging       (when analyses fail)
-└── test-driven-development    (when building analysis pipelines)
+├── ansa-reference             (literature graph)
+├── web-research               (papers missing from the graph)
+└── scientific-claims-reference
 
 literature-writer
 ├── database-search
@@ -553,15 +523,12 @@ literature-writer
 
 ### Default Locations
 - Literature database: `references/` in the current working directory
-- Manuscript plan: `manuscript-plan.md` in project root
-- Lab journal: `lab-journal.md` in project root
 
 ### Override via CLAUDE.md
 ```markdown
 ## Research System
 Database path: /path/to/my/references
-Manuscript plan: /path/to/manuscript-plan.md
-Lab journal: /path/to/lab-journal.md
+Manuscript source: /path/to/manuscript.tex
 ```
 
 ### Override via User Input
@@ -594,6 +561,6 @@ User can specify at the start of a session. The database can live as a subfolder
 
 7. **Database location is flexible** — Defaults to `references/` but can be anywhere. Supports being a subfolder in a larger project repo.
 
-8. **Manuscript planning bridges literature and code** — `manuscript-planning` reads the literature database and interfaces with the codebase via existing code tools. It produces a living plan and an append-only lab journal that preserves institutional memory across sessions.
+8. **Manuscript planning bridges literature and code** — `manuscript-planning` reads analysis records, the manuscript draft, and the literature, and writes only to the draft and to analysis design docs. The draft is the plan; analysis records hold results, so no separate journal is kept.
 
 9. **Three-phase flow with feedback loops** — Literature review → manuscript planning → writing, but users move between phases freely. A manuscript plan may reveal literature gaps; writing may surface missing analyses.

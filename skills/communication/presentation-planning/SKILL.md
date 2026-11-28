@@ -261,7 +261,7 @@ From baseline testing, these are the specific arguments a capable LLM uses to sk
 
 ## Skill Dependencies
 
-- `manuscript-planning` / `ansa-literature-review` — if the talk is built from a manuscript or literature graph, read those artifacts for context before Frame
+- `ansa-literature-review` — if the talk is built from a manuscript or literature graph, read the manuscript draft or the graph for context before Frame
 
 ## References
 

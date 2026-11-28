@@ -1,184 +1,57 @@
 ---
 name: manuscript-planning
-description: Use when the user explicitly invokes /manuscript-planning to plan a scientific manuscript from existing data and analyses.
+description: Use when the user explicitly invokes /manuscript-planning to plan, restructure, or audit a scientific manuscript from existing analyses and literature.
 disable-model-invocation: true
 ---
 
 # Manuscript Planning
 
-## Overview
+Plan a paper with the user one decision at a time. The manuscript draft is the plan and the project's analysis records hold the results, so the session writes only to the draft and to analysis design docs. It keeps no separate plan file or journal.
 
-Collaborative dialogue to develop a high-impact manuscript plan. The agent and user work together to identify the strongest questions the data can answer, co-design and run analyses, and organize findings into a compelling narrative — before writing prose.
+The session serves three jobs: restructuring a draft after a new result, planning a new paper from existing analyses, and auditing the story of an existing draft.
 
-This skill sits at the interface between the literature database and the codebase. It reads both, runs analyses, and produces two artifacts: a **manuscript plan** and a **lab journal**.
+## 1. Locate the paper
 
-## When to Use
+Read the project's CLAUDE.md and README for the manuscript source, the analysis layout, where analysis designs live, and the project's manuscript writing principles. Confirm that each path exists, because these pointers go stale. Check `git log` on the draft and the analysis records for recent changes. Identify the job from the request, and ask only if it is unclear.
 
-- User has data and wants to figure out the best paper to write
-- User wants to explore what questions their dataset can answer
-- User needs to structure findings into a manuscript outline
-- User wants to iterate on framing, figure order, or narrative arc
-- User needs to decide what analyses to run next
-- User wants to identify gaps in their story (data, analyses, or literature)
+**Complete when:** the manuscript file is found (or confirmed absent for a new paper), the analysis-record and design locations are known, the writing principles are read or confirmed absent, and the job is identified.
 
-## Artifacts
+## 2. Gather the evidence
 
-### Manuscript Plan
+For each result in scope, collect:
 
-The current best outline of the paper. A living document: sections get added, removed, reorganized as thinking sharpens.
+- what it found, its caveats and status, and its source path (analysis record, saved output, figure statistics);
+- where it sits in the draft (section, figure, line), or that it is absent;
+- what prior work says. Search ANSA first (load `ansa-reference`), then search the web (load `web-research`) for precedents, conflicting results, and novelty challenges that ANSA lacks. Apply `scientific-claims-reference` when relating results to prior work.
 
-- **Format and location are user-specified.** Could be markdown, a section in a `.tex` file, or anything else. Ask the user where they want it and in what form.
-- **Default:** `manuscript-plan.md` in the project root.
-- **Content style:** Bullet points and short sentences. Not prose. Fast to iterate on.
-- Overridable via `CLAUDE.md` or at session start.
+Cite only papers a search returned, with an ANSA citekey or a DOI. List papers you expect but cannot find as unverified.
 
-### Lab Journal
+Take evidence from saved outputs, analysis records, and the draft. When a decision needs a number that no saved output provides, record it as a gap instead of computing it. Step 4 turns the gaps the user wants filled into analysis designs.
 
-Append-only record of everything tried: hypotheses, analyses, results, ad hoc thoughts, dead ends, redirections. The institutional memory that prevents retracing steps across sessions.
+**Complete when:** every result in scope has its finding, caveats, source path, draft location, and literature position with citations, and every gap is listed: missing numbers, papers absent from ANSA, and draft text the results contradict.
 
-- **Append-only** — entries are never deleted, only annotated.
-- **Freeform** — some entries are structured (hypothesis, analysis, result). Others are a stray thought, a question, a "what if." The journal accommodates both.
-- **Keep entries small** — a paragraph or two. If it needs more space, split it.
-- **Links to scripts** — when an analysis was run, reference the script path.
-- **Notes what made it into the plan and what didn't** — informally.
-- **Default:** `lab-journal.md` in the project root. Overridable via `CLAUDE.md`.
+## 3. Present the brief and the first decision
 
-Example entries showing the range:
+Present the evidence brief. List the open structural decisions by name only, for example "main storyline", "Figure 3's question", or "blank-screen result: main text or supplement". Then present the first decision with its options, your recommended answer, and the evidence behind it.
 
-```markdown
-# Lab Journal — [Project Name]
+Structure past the current decision stays unproposed until the user settles the current one. A provisional figure layout, an outline, or fixes for later decisions all count as proposing it, so name those decisions in the list instead. When an option for the current decision would constrain a later one, name the later decision without answering it.
 
-## 2026-03-06: Temporal sharpening as central framing
+**Complete when:** the user has the brief, the named list of open decisions, and exactly one decision with options and a recommendation, and no file has changed.
 
-Ran `scripts/tuning_bandwidth_over_time.py` on sessions 1-12. Significant
-sharpening in 9/12 sessions (p < 0.01), ~30% bandwidth reduction. Consistent
-across animals. Strong support — moved into plan as core result.
+## 4. Settle decisions one at a time
 
-## 2026-03-06: Layer-specific differences?
+Wait for the user's answer. Apply the project's writing principles to every recommendation.
 
-Tried splitting by depth estimate (`scripts/layer_analysis.py`). No significant
-difference (p = 0.43), but depth estimates are noisy with these electrodes.
-Can't distinguish layers with current data. Might revisit with laminar probes.
-Dropped from plan.
+After each settled decision, edit the draft's structure to match: section headings, figure order and environments, the question each figure caption answers, and bullet placeholders where prose does not exist yet. For a new paper, create the skeleton at the project's manuscript location after the first settled decision. Leave existing prose in place, and mark prose that no longer fits with a comment in the draft's format that says why.
 
-## 2026-03-06: Gamma cycle overlap
+When a decision needs a new analysis or control, agree on its question and logic with the user, then write the design where the project keeps analysis designs. Implementation runs later through the project's analysis workflow, outside this session.
 
-Ryan mentioned the sharpening timescale (~100ms) overlaps with the gamma cycle.
-Worth checking if there's a relationship to LFP oscillations. Haven't looked yet.
-```
+Then present the next decision as in Step 3.
 
-## Core Loop
+**Complete when:** each settled decision appears in the draft or in a design doc, and the user has the next decision or has chosen to stop.
 
-```dot
-digraph manuscript_planning {
-    rankdir=TB;
-    node [shape=box];
+## 5. Close
 
-    describe [label="User describes data /\nexperiments / question"];
-    explore [label="Agent explores codebase\nand literature as needed"];
-    collaborate [label="Agent and user collaborate\non direction and analysis design"];
-    decide [shape=diamond, label="Analysis\nneeded?"];
-    run [label="Agent writes and runs\nanalysis scripts"];
-    interpret [label="Agent presents results\nand proposed interpretation"];
-    verify [shape=diamond, label="User verifies\ninterpretation?"];
-    log [label="Log work in\nlab journal"];
-    update [shape=diamond, label="Update\nplan?"];
-    edit_plan [label="Update manuscript plan"];
+Summarize the settled decisions with file paths, the decisions still open, the analysis designs written, and the papers to add to ANSA (suggest `/ansa-literature-review`).
 
-    describe -> explore;
-    explore -> collaborate;
-    collaborate -> decide;
-    decide -> run [label="yes"];
-    decide -> log [label="no, just\nlogging a thought"];
-    run -> interpret;
-    interpret -> verify;
-    verify -> collaborate [label="no, redirect"];
-    verify -> log [label="yes"];
-    log -> update;
-    update -> edit_plan [label="yes"];
-    update -> collaborate [label="no, continue\nexploring"];
-    edit_plan -> collaborate;
-}
-```
-
-**Critical rules:**
-- Agent always returns to user for interpretation verification. Agent proposes; user confirms.
-- Agent and user co-design analyses before the agent writes code. No surprise batch runs.
-- One question at a time during exploratory dialogue.
-- When "impact" is unclear, ask the user — don't assume.
-
-## Modes
-
-### Discovery
-"Here's my data. What are the strongest questions?" Agent explores the intersection of what the data can show and what the field needs (drawing on literature database). Asks user about target audience/journal.
-
-### Analysis Collaboration
-"I think X might be happening." Agent and user co-design the analysis. Agent implements and runs it. User verifies interpretation. Result gets logged.
-
-### Outline Structuring
-"I have these findings. How do I structure the paper?" Agent organizes into a narrative arc, suggests figure order, maps findings to sections.
-
-### Gap Identification
-"What's missing?" Agent identifies weak claims, missing controls, analyses that would strengthen the story, literature gaps.
-
-### Future Experiments
-"What would make this stronger?" Agent suggests experiments to fill gaps or elevate impact.
-
-### Resume
-"Where were we?" Agent reads lab journal and manuscript plan, summarizes current state, picks up where things left off.
-
-## Interfacing with the Codebase
-
-- Explore the codebase in response to what the user is asking about — no upfront full scan
-- Write analysis scripts using existing code tools
-- Run scripts via `uv run` (**REQUIRED:** use `python-environment` skill)
-- Use `systematic-debugging` when analyses fail
-- Use `test-driven-development` when building analysis pipelines
-- Reference scripts in lab journal entries
-
-## Interfacing with the Literature Database
-
-- Load `ansa-reference` for the current literature graph, query, paper, scratchpad, and theme conventions.
-- Read relevant paper scratchpads and theme synthesis notes to understand field context.
-- Use ANSA search and structured query to find papers relevant to a hypothesis.
-- When literature gaps are found, suggest the user run `/ansa-literature-review`.
-- Apply `scientific-claims-reference` when comparing the manuscript's results with prior work.
-
-## Impact is Negotiated
-
-"Impact" is fuzzy. The agent should:
-- Ask the user about target journal and audience early
-- Ask what the user considers the most important contribution
-- Propose framings with reasoning, but defer to the user
-- Revisit impact framing as the story evolves — what seemed most impactful at the start may shift as analyses reveal unexpected results
-
-## Session Start
-
-When invoked, the agent should:
-
-1. Check if a lab journal and manuscript plan already exist
-2. If **resuming**: read both artifacts, summarize current state, ask where to pick up
-3. If **starting fresh**: ask the user to describe their data, experiments, and what they're thinking about. Ask about target journal/audience. Establish where to save artifacts and in what format.
-
-## Skill Dependencies
-
-- `ansa-reference` — retrieve literature graph and ANSA usage context
-- `/ansa-literature-review` — suggest to the user when literature gaps are found
-- `scientific-claims-reference` — scope evidence and cross-study claims
-- `/literature-writer` — suggest to the user when the plan is ready for prose
-- `python-environment` — all script execution (REQUIRED before running any Python)
-- `systematic-debugging` — when analyses fail
-- `test-driven-development` — when building analysis pipelines
-- `theme-synthesize` — position manuscript relative to existing themes
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---------|-----|
-| Running analyses without co-designing with user | Always discuss what to run and why before writing code |
-| Assuming what's impactful | Ask the user. Revisit as the story evolves |
-| Writing prose instead of bullets | The plan is for iterating, not reading. Keep it terse |
-| Deleting lab journal entries | Journal is append-only. Annotate abandoned ideas, don't erase them |
-| Full codebase scan at session start | Explore as needed in response to user questions |
-| Batching many analyses without checking in | One analysis at a time, verify interpretation, then decide next step |
-| Forgetting to log work | Every analysis, thought, or decision gets a journal entry |
+**Complete when:** the user has that summary.
