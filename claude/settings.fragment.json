@@ -1,4 +1,5 @@
 {
+  "idleCompaction": false,
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
