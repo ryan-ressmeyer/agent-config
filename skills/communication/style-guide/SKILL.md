@@ -40,8 +40,8 @@ These are shared across all contexts.
 2. **Adjectives earn their place or get cut.** Every modifier must carry information the reader needs.
 3. **Transitions mark real logical moves, not theatrical ones.** "However" is fine when there's a genuine contrast. "But here's the thing:" is theater.
 4. **Let content carry its own weight.** Never announce importance — demonstrate it.
-5. **Respect the reader's time and intelligence.** Supply the definitions, premises, transitions, and methodological details needed to follow the argument. Do not repeat established points, announce obvious conclusions, or add empty reassurance.
-6. **Name the actor.** Prefer human subjects doing things over inanimate objects performing human actions. (Relaxed for manuscripts — "The model predicts..." is fine in scientific register.)
+5. **Respect the reader's time and intelligence.** Supply the definitions, premises, transitions, and methodological details needed to follow the argument. Leave out what your target reader already assumes. Do not repeat established points, announce obvious conclusions, or add empty reassurance.
+6. **Name the actor; do not anthropomorphize.** Prefer human subjects doing things over inanimate objects performing human actions. Do not give things intentions or awareness: data, cells, and models do not "want", "try", "decide", or "know". Use "whose" only for people ("units with larger diameters", not "units whose diameters were larger"). (Manuscripts may use established domain verbs, such as "The model predicts..." or "These results suggest...".)
 7. **Vary rhythm.** Mix sentence lengths. Don't stack short punchy fragments. Don't let every paragraph end the same way.
 8. **Be specific.** No vague declaratives ("The implications are significant"). Name the specific thing.
 
@@ -56,18 +56,15 @@ opening sentence or an undefined term is not improved by fixing its adverbs.
 
 Open with the finding when the reader already knows the question. When a new comparison would otherwise seem arbitrary, state the specific question or prediction that motivates it. Cut an opener that contributes no premise the reader needs.
 
-### Introduce before you use
+### Prefer plain words to terms
 
-A term is introduced when the reader first meets it, not when you first did. Drafting the
-whole passage gives you knowledge the reader lacks at every point before the definition.
+Every name you introduce is one more thing the reader must hold. Describe a thing in plain words before reaching for a name. A technical term, label, or symbol earns its place only when the intended reader already knows it, or when the text uses it repeatedly and it makes later sentences simpler. Otherwise write out what it means and drop the name.
 
-Before using a technical term, condition name, or symbol, confirm it was introduced earlier
-in **reading order** — earlier in the document, not earlier in your reasoning. If it was
-not, introduce it in place or use the long form.
+- Do not coin a label or symbol for something mentioned only once or twice. A label you invented ("Group 1", "the reference distributions", "the score") is jargon to every reader.
+- Do not carry names from code, software, lab tasks, or internal notes into reader-facing prose.
+- Keep a standard term the reader knows instead of replacing it with a long paraphrase. Plain does not mean longer.
 
-This failure is silent: the sentence is correct, and it is correct *to you*. Preserving the
-author's exact terminology is not a reason to use that terminology before it is defined;
-that trades the reader's comprehension for consistency.
+When a term is warranted, introduce it before its first use in **reading order**: earlier in the document, not earlier in your reasoning. Drafting the whole passage gives you knowledge the reader lacks at every point before the definition, so this failure is silent. Using the author's terminology does not license using it before it is introduced. Where a term appears before its introduction, use the plain description there, or move the introduction earlier if the term recurs.
 
 ### Spend words to relieve working memory
 
@@ -268,8 +265,7 @@ preparation or uses an undefined term is wasted work.
 ### Passage
 
 - Can the reader tell why this comparison belongs here?
-- Is every technical term, condition name, and symbol introduced before its first use in
-  reading order?
+- Would plain words replace any term, label, or symbol? Does each remaining one recur enough to earn its name, and is it introduced before its first use in reading order?
 - Does any shorthand require recalling a referent from more than a sentence or two back?
 - Is any sentence bridging a seam that reordering would fix?
 
@@ -284,8 +280,8 @@ preparation or uses an undefined term is wasted work.
 - Any colon bridging a claim to an explanation or elaboration? Rewrite it. In manuscripts, this construction is prohibited.
 - Any em dash used as a dramatic pivot or repeated emphasis? Replace it.
 - Any passive voice? (Manuscript: acceptable when conventional. Blog/email: find the actor.)
-- Inanimate thing doing a human verb? (Manuscript: acceptable for domain conventions. Blog: name the person.)
+- Inanimate thing doing a human verb, or "whose" after a thing? Rephrase. (Manuscript: established domain verbs such as "predicts" are acceptable; "whose" is not.)
 - Three consecutive sentences match length? Break one.
-- Any paragraph end with a punchy one-liner? Vary it.
+- Any paragraph end with a punchy one-liner? Vary it. A plain sentence stating what the paragraph established is not a punchy one-liner.
 - Does any sentence sound like a pull-quote? Rewrite it.
 - Any adverbs that editorialize or add emphasis without information? Cut them. Preserve precision modifiers such as "approximately".

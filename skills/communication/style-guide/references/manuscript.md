@@ -41,9 +41,11 @@ Em dashes are acceptable for a genuine parenthetical interruption or apposition 
 ## Paragraph architecture
 
 - Give each paragraph one main idea.
-- Begin with a functional topic sentence that establishes the paragraph's subject or claim. Do not turn it into a slogan or pull quote.
-- Arrange supporting sentences so that each follows from the previous sentence.
-- State what the observations establish together. Stop once that point is clear.
+- Open with the paragraph's reason or main claim. Do not turn it into a slogan or pull quote. A Methods paragraph opens with the purpose of the step ("To identify units with atypical response properties, we…") before the procedure or equation.
+- State the general pattern before its exceptions.
+- Arrange supporting sentences so that each follows from the previous sentence. In Methods, describe the procedure before its outcome.
+- Give the reason for each nonobvious methodological choice in a clause. If you do not know the reason, ask the author instead of inventing one.
+- End each Results section, and each Results paragraph that reports a finding, with a plain sentence stating what the reader should take from it, then stop. State an interpretive takeaway with its qualification instead of omitting it. Do not end on a limitation, a generic caveat, or a restatement.
 - Qualify the claim where you make it. Cut closing disclaimers about claims you never made. Put fitting assumptions with the method.
 - Split a paragraph when its sentences no longer support the same controlling idea.
 - Do not place an unrelated acquisition or preprocessing detail inside a paragraph about a biological result. Keep methods, findings, and interpretation in separate paragraphs unless the methodological detail directly supports the paragraph's claim.
@@ -54,7 +56,23 @@ Reading the topic sentences in sequence should reveal the argument's progression
 
 Remove dispensable words, repeated premises, editorial intensifiers, and procedural narration. Preserve information that readers need to understand what was measured, under which conditions, and how the evidence supports the claim.
 
+Leave out:
+
+- what a standard reader in the field assumes;
+- implementation details and code-level edge cases a reader can recover from the methods or code;
+- statements of what was not done, unless a reader would otherwise assume it was;
+- answers to objections no reader is likely to raise;
+- restatements of figure contents or of numbers reported in another section.
+
 An occasional roadmap is appropriate when a long or technically dense section would otherwise be difficult to navigate. A roadmap must identify a real sequence or distinction. Do not use it merely to announce that text follows.
+
+## Section functions
+
+- **Results** report this study's findings. Acknowledge established prior work in one sentence so a known finding is not presented as new, and save detailed comparison for the Discussion. Name each method in a clause and point to Methods instead of defining procedures or statistics inline.
+- **Methods** give what a reader needs to interpret the results. State inclusion criteria in one sentence where possible. Move derivations and parameterization details to supplementary material or leave them out.
+- **Discussion** makes an argument instead of summarizing papers in sequence. Summarize a prior study by what it did, what it predicts for this work, and the gap that remains. Do not repeat numbers from Results. State a limitation together with what it does and does not affect, and do not end a paragraph on it.
+- **Figure captions** state what is shown, the panel key, and the takeaway. Put selection, normalization, and fitting procedures in Methods unless the reader needs them to read the panel.
+- **Cross-references** name the section, figure, or panel ("Methods, Receptive-field mapping"; "Fig. 3B"), not "below" or "in detail later".
 
 ## Scientific conventions
 
@@ -65,9 +83,15 @@ An occasional roadmap is appropriate when a long or technically dense section wo
 - Keep tense stable within a passage unless the time or epistemic status changes.
 - Follow journal conventions when they differ.
 
-### Abbreviations
+### Terms, labels, and symbols
 
-Minimize abbreviations coined for a single manuscript. Define one only when it recurs enough to reduce rather than increase cognitive load. Prefer the full term when an abbreviation appears only a few times or competes with an established meaning.
+Apply "Prefer plain words to terms" in `../SKILL.md`. In manuscripts:
+
+- When Results precede Methods, a term defined only in Methods is undefined where Results first use it.
+- Minimize abbreviations coined for a single manuscript. Define one only when it recurs enough to reduce rather than increase cognitive load. Prefer the full term when an abbreviation appears only a few times or competes with an established meaning.
+- Give each symbol one meaning, and define a symbol only when an equation or later sentence uses it.
+- Use verbs that name the operation performed. A contour computed from a map was defined or found, not drawn; a quantity computed from a model was estimated, not measured.
+- Do not imply a classification the analysis has not established. "Other Magno units" asserts that the group being compared is Magno.
 
 ### Specific terminology
 

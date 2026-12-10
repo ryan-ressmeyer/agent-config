@@ -38,7 +38,7 @@ The author's returned draft becomes the current draft. Diagnose feedback as evid
 
 Keep drafts in chat by default. Do not create review directories, critique files, triage documents, revision plans, working drafts, recycle files, or other editing artifacts unless the author explicitly requests that artifact.
 
-An explicit positive response to the current draft followed by “next,” “move on,” or equivalent language settles that draft; do not demand a special approval phrase. If the working agreement says settled text should be applied, integrate only the settled unit, read it back from the source, and check nearby formatting, citations, references, and transitions. If the agreement is chat-only, continue without changing files. Approval of the overall scope or workflow is not approval of unseen prose.
+An explicit positive response to the current draft followed by “next,” “move on,” or equivalent language settles that draft; do not demand a special approval phrase. Feedback or edits followed by “continue” do not settle the revised text: show the revision in full and wait for approval of that exact wording. If the working agreement says settled text should be applied, integrate only the settled unit, read it back from the source, and check nearby formatting, citations, references, and transitions. If the agreement is chat-only, continue without changing files. Approval of the overall scope or workflow is not approval of unseen prose.
 
 **Complete when:** the settled unit has either been retained in chat or applied and verified according to the working agreement, and the author has been shown the next unit only when they are ready for it.
 
@@ -54,5 +54,8 @@ When the author says the scope is complete, inspect the edited region as a conti
 - Copy editing may delegate read-only inspection of independent chunks. Subagents report candidate issues only; they do not edit source files or create review files, edited copies, change logs, or other artifacts. The top-level agent must verify every candidate against the source, reject false positives and duplicates, and present the verified findings to the author before any edit.
 - Stay inside the agreed scope unless the author expands it. Mention an out-of-scope issue briefly only when it blocks or invalidates the current edit.
 - Preserve the author's factual meaning, evidentiary scope, voice, and deliberate emphasis. Do not use a generic style preference to overrule an explicit author choice.
+- When you cannot verify one of the author's claims, raise the specific concern once and keep the author's wording in the draft. Once the author settles a concern, use their wording and do not raise it again.
+- When making terminology consistent, use the author's most recent term.
+- Answer the author's questions in chat. A question about the text is not a request to change it.
 - Facilitate iteration rather than producing an exhaustive critique. Surface what helps decide the current unit.
 - Do not require structural review before line editing or line editing before copy editing.
