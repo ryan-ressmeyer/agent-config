@@ -100,10 +100,10 @@ Focus on:
 Find the note attached to this collection, if any:
 
 ```bash
-ansa neighbors <theme-uuid> | jq '.[] | select(.type=="note")'
+ansa note ls --target <theme-uuid>
 ```
 
-(Equivalently: `GET /api/nodes/<theme-uuid>/notes` returns the same list.)
+(Over HTTP: `GET /api/nodes/<theme-uuid>/notes`.)
 
 If a note exists, read its body and present it to the user before overwriting — synthesis updates are common and a full overwrite without review loses prior careful wording.
 
