@@ -7,6 +7,9 @@
         },
         "gpt-6.2-astra": {
           "contextWindow": 1050000
+        },
+        "gpt-6.3-astra": {
+          "contextWindow": 1050000
         }
       }
     }
