@@ -20,7 +20,7 @@ OUTPUT
 import argparse
 import sys
 import urllib.parse
-from _common import http_json, ansa_lookup_doi, write_jsonl, shorten, authors_str, CONTACT_EMAIL
+from _common import http_json, mark_ansa, write_jsonl, shorten, CONTACT_EMAIL
 
 
 def reconstruct_abstract(inv_idx):
@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--pages", type=int, default=1, help="number of result pages to pull")
     ap.add_argument("--year-min", type=int, default=None)
     ap.add_argument("--year-max", type=int, default=None)
-    ap.add_argument("--new-only", action="store_true", help="omit papers already in ansa")
+    ap.add_argument("--new-only", action="store_true", help="only DOIs confirmed absent from ANSA")
     ap.add_argument("-o", "--output", default=None, help="JSONL output file (default: stdout)")
     args = ap.parse_args()
 
@@ -89,15 +89,8 @@ def main():
         works = data.get("results") or []
         if not works:
             break
-        for w in works:
-            rec = normalize_work(w)
-            aid, ck = ansa_lookup_doi(rec["doi"]) if rec["doi"] else (None, None)
-            rec["in_graph"] = aid is not None
-            rec["ansa_id"] = aid
-            rec["ansa_citekey"] = ck
-            if args.new_only and rec["in_graph"]:
-                continue
-            records.append(rec)
+        records.extend(normalize_work(w) for w in works)
+    records = mark_ansa(records, args.new_only)
     print(f"[openalex] {len(records)} records ({sum(1 for r in records if r['in_graph'])} already in graph)",
           file=sys.stderr)
     write_jsonl(records, args.output)

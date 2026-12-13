@@ -16,8 +16,7 @@ Uses the /recommendations/v1/papers endpoint (no key required, rate-limited).
 import argparse
 import os
 import sys
-import time
-from _common import http_json, ansa_lookup_doi, write_jsonl, shorten
+from _common import http_json, mark_ansa, write_jsonl, shorten
 
 S2_KEY = os.environ.get("S2_API_KEY", "")
 FIELDS = "title,abstract,authors,year,venue,citationCount,externalIds"
@@ -82,17 +81,7 @@ def main():
         print(f"[s2] pooled recommendations from {len(dois)} seed DOIs", file=sys.stderr)
         papers = get_pooled(dois, args.limit)
 
-    out = []
-    for p in papers:
-        rec = normalize(p)
-        aid, ck = ansa_lookup_doi(rec["doi"]) if rec["doi"] else (None, None)
-        rec["in_graph"] = aid is not None
-        rec["ansa_id"] = aid
-        rec["ansa_citekey"] = ck
-        if args.new_only and rec["in_graph"]:
-            continue
-        out.append(rec)
-        time.sleep(0.05)  # polite
+    out = mark_ansa([normalize(p) for p in papers], args.new_only)
     in_g = sum(1 for r in out if r["in_graph"])
     print(f"[s2] {len(out)} records ({in_g} already in graph)", file=sys.stderr)
     write_jsonl(out, args.output)

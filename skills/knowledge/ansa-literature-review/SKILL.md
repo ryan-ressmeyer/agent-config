@@ -16,17 +16,17 @@ Load `ansa-reference` before using ANSA. It supplies current access, graph, pape
 
 1. Confirm the configured ANSA remote is reachable with one bounded request.
 2. Identify the user's requested mode: add, search/question, external discovery, summarize, or synthesize.
-3. Resolve every supplied paper identifier to UUID, citekey, and title. Confirm fuzzy matches before mutation.
+3. Resolve known identifiers together with `paper get --fields citekey,title,year,doi --brief` as described in `ansa-reference`. Inspect each result, including missing or ambiguous rows. Confirm fuzzy matches before mutation.
 
 **Complete when:** ANSA connectivity is known, the requested mode is selected, and every paper needed for the next action is either resolved unambiguously or awaiting one explicit user choice.
 
 ## Add a paper
 
-1. Resolve the supplied DOI, PMID, arXiv ID, BibTeX entry, or local PDF through the deployed `ansa paper import` interface.
+1. Use the deployed `ansa paper import` flags for a DOI, arXiv ID, BibTeX file or local PDF. For other identifiers, first obtain a supported input. Reuse `paper_id` or `paper_ids`; if a duplicate was skipped, resolve it instead of reimporting.
 
    **Complete when:** the import either returns a paper UUID and citekey or reports a specific import failure without creating an uncertain duplicate.
 
-2. Inspect the import's metadata, enrichment, and PDF-fetch result. Report the paper UUID and citekey. If public PDF retrieval returned `no_candidates` or `all_failed`, briefly report the attempted sources and ask for a user-supplied PDF.
+2. Inspect `warnings`, `skipped` and `pdf_fetch`. Fetch any missing metadata and source references in one batch on the returned IDs with `--fields title,citekey,doi,pdf,text,text_status`. Report the paper UUID and citekey. If public PDF retrieval returned `no_candidates` or `all_failed`, briefly report the attempted sources and ask for a user-supplied PDF.
 
    Never retrieve papers from Sci-Hub or similar sources.
 
@@ -38,7 +38,7 @@ Load `ansa-reference` before using ANSA. It supplies current access, graph, pape
 
 ## Search and question mode
 
-1. Search titles, abstracts, scratchpads, notes, and collections with ANSA full-text search. Use structured query only for exact top-level fields.
+1. Use bounded `ansa search` for titles, abstracts, authors, notes and collections. Read scratchpads separately; they are not in the full-text index. Search and similarity hits include identifying metadata on current daemons. Use it directly and batch any missing details.
 
    **Complete when:** a bounded candidate set is available or the absence of matching graph content is explicit.
 
@@ -63,6 +63,8 @@ SKILL=~/.agents/skills/ansa-literature-review/scripts
 ```
 
 `ANSA_CONTACT_EMAIL` overrides the OpenAlex polite-pool contact. `S2_API_KEY` may be supplied when Semantic Scholar rate limits anonymous requests.
+
+The scripts use the selected remote (`ANSA_URL` overrides it) and check unique DOIs in batches of 500 with `doi_in`. `--new-only` keeps only confirmed misses. A missing or invalid DOI yields `in_graph: null`; multiple matches yield `in_graph: true` without an `ansa_id`. Resolve these cases manually. A timeout, malformed response or older daemon without `doi_in` stops the run. Report the failure and retry after restoring access or upgrading the daemon. Do not treat an earlier output file as fresh.
 
 1. Confirm the topic and any seed papers with the user.
 

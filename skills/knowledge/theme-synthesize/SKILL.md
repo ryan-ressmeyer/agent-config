@@ -11,7 +11,7 @@ Create or update a thematic synthesis across multiple papers in the ansa graph. 
 
 - A **theme** is a `collection` with `properties.kind = "theme"`.
 - Member papers are connected via `in_collection` edges.
-- The **synthesis text** is a single `note` attached to the collection via `note_of` (collection → note).
+- The **synthesis text** is a single `note` attached to the collection via `note_of` (note → collection).
 
 There is one synthesis note per theme. Updating a theme means PUTting a new body to the same note — not appending a second note.
 
@@ -36,7 +36,7 @@ You need:
    - A search query (`ansa search "..."`) that yields candidates the user confirms, **or**
    - An existing theme collection whose members to re-synthesize.
 
-Resolve everything to UUIDs before mutating.
+Resolve mixed identifiers in one `paper get` batch as described in `ansa-reference`. Review every error row. Settle missing or ambiguous matches with the user before changing membership.
 
 ## Workflow
 
@@ -56,11 +56,11 @@ ansa collection add \
   --description "<one-sentence scope of the theme>"
 ```
 
-Capture the returned `id` — that's the theme UUID.
+**Complete when:** the theme UUID identifies a confirmed existing collection or the newly created one.
 
 ### Step 2 — Attach member papers
 
-For each paper UUID that should belong to the theme:
+If updating from existing members, skip writes. For each additional paper UUID the user approved:
 
 ```bash
 ansa collection add-member <theme-uuid> <paper-uuid>
@@ -72,15 +72,17 @@ ansa collection add-member <theme-uuid> <paper-uuid>
 ansa collection rm-member <theme-uuid> <paper-uuid>
 ```
 
-Confirm the full member set:
+Fetch the complete member set in one request. `collection show` only previews the first 20 members.
 
 ```bash
-ansa collection members <theme-uuid>
+ansa collection members <theme-uuid> --type paper --fields citekey,title,year --brief
 ```
+
+**Complete when:** the full membership matches the intended paper set and you have its UUIDs, citekeys and titles.
 
 ### Step 3 — Read each member's scratchpad
 
-For each member, pull the QLMRI summary out of its scratchpad:
+Reuse one HTTP client for all members and read `client.get_scratchpad(uuid)["body"]` for each UUID (see `ansa-reference`). For a single check:
 
 ```bash
 ansa paper scratchpad <paper-uuid>
@@ -95,6 +97,8 @@ Focus on:
 - Results — effect sizes, sample sizes, specific numbers
 - Inferences **as stated by the authors** (not your interpretation)
 
+**Complete when:** you have read substantive scratchpads for every member, or stopped and reported exactly which summaries are missing.
+
 ### Step 4 — Check for an existing synthesis note
 
 Find the note attached to this collection, if any:
@@ -105,7 +109,9 @@ ansa note ls --target <theme-uuid>
 
 (Over HTTP: `GET /api/nodes/<theme-uuid>/notes`.)
 
-If a note exists, read its body and present it to the user before overwriting — synthesis updates are common and a full overwrite without review loses prior careful wording.
+If a synthesis note exists, read its full body with `ansa note show <note-uuid>` and present it for review before overwriting. Resolve multiple plausible notes with the user.
+
+**Complete when:** the target note UUID and permission to replace it are confirmed, or you have verified that this theme has no synthesis note.
 
 ### Step 5 — Draft the synthesis
 
@@ -164,6 +170,8 @@ raw markdown remains readable and greppable.
 
 No figure embeds — figures live in attachments on individual papers, not in the synthesis. Reference them by paper citekey + figure number in prose if needed.
 
+**Complete when:** the draft includes all required sections, uses the verified member UUIDs for links and states the evidence limits.
+
 ### Step 6 — Write the note
 
 **If no synthesis note exists yet**, create one attached to the collection:
@@ -191,6 +199,8 @@ ansa note set-body <note-uuid> --body-file /tmp/theme-<name>.md
 `--body-file` takes a path, or `-` to read stdin. It works the same over a
 remote as it does locally.
 
+**Complete when:** a read-back with `ansa note show <note-uuid>` matches the draft and the theme has exactly one synthesis note, or a discrepancy has been reported.
+
 ### Step 7 — Present for review
 
 Show the rendered synthesis. Ask:
@@ -198,6 +208,8 @@ Show the rendered synthesis. Ask:
 - "Does this accurately capture the relationships across these papers?"
 - "Are members missing from this theme? Should any be removed?"
 - "Are there candidate papers (in your suggested list) you want to add now?"
+
+**Complete when:** the user has seen the synthesis, membership and suggested additions and can request corrections.
 
 ## Scientific claim discipline
 

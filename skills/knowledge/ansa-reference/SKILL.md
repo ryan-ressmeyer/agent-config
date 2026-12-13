@@ -31,12 +31,12 @@ Prefer runtime discovery over copying complete command or endpoint tables into s
 
 `ansa` is installed as a uv tool and is available to interactive and non-interactive processes. The usual remote is named `kamaji`; resolve its URL from `~/.config/ansa/remotes.yaml` rather than hard-coding it. Select another remote with `--remote NAME` or `ANSA_REMOTE=NAME`.
 
-The CLI rebuilds plugin commands from `/api/commands`, so a client does not need local copies of the server's plugins. For scripts, either invoke the real `ansa` executable or use `ansa_cli.client.Client` against the configured HTTP URL.
+Local and remote commands use the same specs. Help can include local commands missing on an older daemon, so check `/api/commands` for server support. For a multi-step script, reuse one `with Client.over_http(url) as client:` from `ansa_cli.client` for the whole task. Resolve the URL from `ansa connect --list` using `ANSA_REMOTE` or the configured default. Run Python through `uv run` in the ANSA workspace.
 
 A cheap orientation check is:
 
 ```bash
-ansa node list --type paper --limit 1
+ansa node list --type paper --limit 1 --fields title,citekey
 ```
 
 For type/plugin discovery without a large data response, inspect `/api/manifest`. If the remote is unavailable, ANSA-backed work cannot proceed; report the connection failure rather than inventing a filesystem fallback.
@@ -51,32 +51,34 @@ For type/plugin discovery without a large data response, inspect `/api/manifest`
 
 Structured `where` clauses operate on queryable top-level fields. Deep values under raw provider payloads such as `properties._raw.*` are not generally filterable; retrieve a bounded candidate set and filter those values client-side.
 
-The current structured-query CLI accepts YAML:
-
-```bash
-ansa query run --inline 'type: paper
-where:
-  citekey: vaswani2017attention
-limit: 2'
-```
-
-Use `ansa search "terms"` for full-text retrieval and `ansa node get <UUID>` for an exact node.
+`ansa query run` requires `--inline` YAML or `--file`. Use `ansa node get <UUID>` for any node. Full-text search covers paper titles, abstracts and authors, note content, book metadata and collections. It neither resolves citekeys nor searches paper scratchpads.
 
 ## Papers and identifiers
 
 A paper's durable graph identity is its UUID. A citekey is a human-readable property used in notes and downstream citations. DOI, PMID, arXiv ID, citekey, title fragments, and UUIDs are lookup inputs, not interchangeable identities.
 
-Resolution conventions:
+For 1–500 known UUIDs, exact case-sensitive citekeys or DOIs, use one `paper get` call, mixing identifiers as needed. DOI comparison ignores ASCII case and resolver or `doi:` prefixes, but preserves punctuation and percent escapes. Quote identifiers in the shell.
 
-| Input | Lookup |
-|---|---|
-| UUID | `ansa node get <UUID>` |
-| citekey | structured paper query on `citekey` |
-| title or author fragment | `ansa search "..."` |
+```bash
+ansa paper get vaswani2017attention '10.1234/example' --fields citekey,doi,title,year --brief
+```
 
-Fuzzy title resolution can return near-matches. Before mutating a paper, report its UUID, citekey, and title and confirm ambiguous matches.
+The equivalent HTTP request is `POST /api/papers/get?fields=citekey,doi,title,year` with `{"identifiers":["key1","key2"]}`. In Python use `client.get_papers(keys, fields="citekey,doi,title,year")`. One input returns a node or an error (404 missing, 409 ambiguous). A batch returns one row per input, in order, including repeats. Inspect every row even on success: `status` and `error` identify a failed match; a 409 includes `candidates` (UUIDs). Fetch candidates by UUID with `node get` or a paper query on `id` and ask the user to distinguish them. Never pick the first match.
 
-Paper import supports identifiers and local files through the dynamically registered `paper import` command. Consult `ansa paper import --help` for the deployed flags. Imports resolve metadata and may run enrichment such as text extraction, OCR, embeddings, citation extraction, and public-PDF discovery.
+On older daemons without `paper get`, group inputs by field and use one `in` query per field, for example:
+
+```bash
+ansa query run --inline 'type: paper
+where: {citekey: {in: [key1, key2]}}' --fields citekey,doi,title,year
+```
+
+Match results back to inputs explicitly. `in` does not preserve order or report misses. Older `doi` equality is literal: a spelling mismatch is inconclusive. A failed request is not a miss. Use `ansa search "…" --type paper --limit 10` for fragments. Before any mutation, confirm the UUID, citekey and title; ask about ambiguous or fuzzy matches.
+
+`paper import` accepts DOI, arXiv, PDF or BibTeX sources according to the deployed flags. Reuse `paper_id` and `paper_ids` for new papers; inspect `skipped`, `warnings` and `pdf_fetch`. A skipped duplicate may require an exact lookup. Do not import again just to get an ID.
+
+## Compact responses
+
+`--fields` projects named properties inside `properties`; add `--brief` to flatten them alongside `id` and `type` without node timestamps or provenance. Omit `--brief` if a property collides with an identity or membership key. Neighbors still wrap `edge` and `node`. CLI node and paper reads, queries, neighbors and collection member reads omit `_raw`, `embedding` and **`text`** by default. Name heavy keys explicitly (e.g. `--fields title,pdf,text,text_status`) or use `--full`. HTTP defaults to full nodes; pass `summary=true` or `fields=…`. Never use a partial response as a replacement update.
 
 ## Public PDF handling
 
@@ -94,7 +96,7 @@ PDF and extracted-text properties are commonly `file_ref` records. Fetch their b
 
 ## Scratchpads and notes
 
-A paper scratchpad is the user's QLMRI summary and working note. It is accessed through the paper scratchpad command or `/api/papers/{paper_id}/scratchpad`. Scratchpads may auto-create a heading-only stub on first read; a body containing more than the stub is user content and should not be overwritten without review.
+`ansa paper scratchpad <UUID>` prints the QLMRI markdown. HTTP `GET /api/papers/{paper_id}/scratchpad` and `client.get_scratchpad(uuid)` return an object with `body`. A first read can create a heading-only stub. Review existing content and obtain permission before overwriting it with `ansa paper set-scratchpad <UUID> --body-file PATH` (`-` for stdin). Read back and verify the body.
 
 A general note is a node whose body is file-backed. `GET /api/notes/{note_id}` returns note metadata plus a top-level `body` string. There is no `/api/notes/{id}/body` or `/api/nodes/{id}/body` route.
 
@@ -108,13 +110,13 @@ Collections group nodes through membership edges. A literature theme uses:
 - paper membership represented by `in_collection` edges;
 - one synthesis `note` attached to the collection through `note_of`.
 
-The collection membership is authoritative. Do not duplicate the member list inside the synthesis body. Updating a theme normally updates the existing synthesis note rather than creating another note.
+`collection show` previews at most 20 members. Use `ansa collection members <UUID> --fields citekey,title,year --brief` for the whole set. The collection membership is authoritative. Do not duplicate the member list inside the synthesis body. Updating a theme normally updates the existing synthesis note rather than creating another note.
 
 ## Citations and related work
 
 Paper citation extraction materializes `cites` edges for resolvable references. DOI-bearing references not yet represented as papers may appear as `cite_candidate` nodes. Semantic similarity and citation adjacency answer different questions: similarity compares indexed text/embeddings, while citation neighbors follow graph edges.
 
-Use runtime command discovery for current citation extraction, reconciliation, and neighbor flags. Do not reconstruct citation graphs manually when ANSA already exposes the relationships.
+`ansa paper similar <UUID> --limit 10` and `search` include `id`, `title`, `citekey` and `year` when available. Read those directly rather than fetching each hit. If an older server only returns IDs, batch the metadata lookup. Use runtime command discovery for current citation extraction, reconciliation, and neighbor flags. Do not reconstruct citation graphs manually when ANSA already exposes the relationships.
 
 ## Maintenance guidance
 

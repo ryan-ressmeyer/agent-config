@@ -17,7 +17,7 @@ and tags each record with a `relation` field.
 import argparse
 import sys
 import urllib.parse
-from _common import http_json, ansa_lookup_doi, write_jsonl, shorten, CONTACT_EMAIL
+from _common import http_json, mark_ansa, write_jsonl, shorten, CONTACT_EMAIL
 
 
 def reconstruct_abstract(inv_idx):
@@ -120,13 +120,8 @@ def main():
             continue
         if rec["doi"]:
             seen_dois.add(rec["doi"])
-        aid, ck = ansa_lookup_doi(rec["doi"]) if rec["doi"] else (None, None)
-        rec["in_graph"] = aid is not None
-        rec["ansa_id"] = aid
-        rec["ansa_citekey"] = ck
-        if args.new_only and rec["in_graph"]:
-            continue
         final.append(rec)
+    final = mark_ansa(final, args.new_only)
     in_g = sum(1 for r in final if r["in_graph"])
     print(f"[openalex] {len(final)} records ({in_g} already in graph)", file=sys.stderr)
     write_jsonl(final, args.output)

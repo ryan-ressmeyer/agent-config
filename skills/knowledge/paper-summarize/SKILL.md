@@ -27,34 +27,28 @@ Use the configured remote and current CLI/API surface described by `ansa-referen
 
 ### Step 1 — Resolve the paper
 
-You should arrive with one of: a UUID, a citekey, or a title fragment. Resolve to a UUID before doing anything else.
+Resolve a UUID, citekey or DOI and request the source references in the same call. Default lean reads omit `text`.
 
 ```bash
-# UUID already known — confirm it exists:
-ansa node get <UUID>
-
-# Citekey known — query for it:
-ansa query run --inline 'type: paper
-where:
-  citekey: vaswani2017attention
-limit: 2'
-
-# Free-text — search FTS:
-ansa search "attention all you need"
+ansa paper get vaswani2017attention --fields citekey,title,year,journal,doi,abstract,pdf,text,text_status
 ```
 
-Confirm the match with the user when the input was a citekey or title — duplicates and near-misses happen.
+For fragments, ambiguous identifiers or older servers, follow `ansa-reference`. Confirm citekey or title matches with the user. After a match, use its UUID; for a fallback `node get`, request the same fields.
+
+**Complete when:** the paper's UUID, citekey and title are confirmed and the source references have been requested explicitly.
 
 ### Step 2 — Resolve the paper text
 
 `properties.text` and `properties.pdf` are **`file_ref` dicts** (`{kind, path, managed_by_plugin}`), not raw content — they name a storage path. Fetch via the storage API. Try sources in this order:
 
-1. **OCR/extracted text sidecar** — if `properties.text` is present, it points at `papers/ocr/<citekey>.txt`. Fetch with `Client.get_file("papers", "ocr", f"{citekey}.txt")` and decode as UTF-8. This is the preferred source — covers both OCR and PyMuPDF-extracted body. `properties.text_status` tells you which (`done` = OCR'd; `extracted-text` = born-digital).
-2. **PDF** — if `properties.text` is absent, fall back to `properties.pdf` → `papers/pdfs/<citekey>.pdf` via `Client.get_file("papers", "pdfs", f"{citekey}.pdf")`. Read natively if you are Claude.
+1. **Extracted text** — use `client.get_file(*ref["path"].split("/", 2))` with `ref = properties["text"]` and decode as UTF-8. `text_status` distinguishes OCR (`done`) from embedded text (`extracted-text`).
+2. **PDF** — if the sidecar is missing or unusable, fetch `properties.pdf` the same way and read the PDF. Use the stored path rather than reconstructing it from the citekey.
 
 If neither is present, stop and tell the user — `pdf-retrieve` and `paper enrich --ocr` are the upstream fixes, not this skill's job.
 
-Always read `properties.abstract`, `properties.title`, `properties.authors` (via `authored_by` edges if needed), `properties.year`, `properties.journal`, `properties.doi` as the citation skeleton — don't try to extract these from the body.
+Use the returned metadata and `ansa neighbors <UUID> --edge authored_by --direction out --fields name` for the citation. Order authors by edge position.
+
+**Complete when:** you have read the entire paper and checked the citation metadata, or reported a missing source and stopped.
 
 ### Step 3 — Check the existing scratchpad
 
@@ -63,6 +57,8 @@ ansa paper scratchpad <UUID>
 ```
 
 The route auto-stubs `# <citekey> — <title>\n\n` on first GET. If the body is just the stub (or empty after the stub), overwrite freely in Step 5. If it contains real content (prior summary, human notes), surface it to the user and ask before overwriting — the PUT is a full overwrite, not a merge.
+
+**Complete when:** you have identified a stub or obtained permission to replace existing content. Otherwise preserve it and stop.
 
 ### Step 4 — Draft the QLMRI summary
 
@@ -113,23 +109,18 @@ a quantitative paper. If you reference *another* node (a related paper, a theme)
 link it as `[<citekey-or-label>](/nodes/<uuid>)`, never a bare `` `citekey` `` —
 same node-link convention as `theme-synthesize`.
 
+**Complete when:** every required heading is present, findings are tied to the paper and interpretation is distinct from results.
+
 ### Step 5 — Write the scratchpad
 
-Write the body to a file, then hand it to the CLI. `--set-file` takes a path, or
-`-` to read stdin; `--edit` opens `$EDITOR`, which doesn't fit an agent workflow.
+Use the same noninteractive command locally and remotely, then compare the returned body with the draft:
 
 ```bash
-ansa paper scratchpad <UUID> --set-file /tmp/qlmri-<UUID>.md
-```
-
-Over a remote-only install (no papers plugin installed locally), the same write
-is `ansa paper set-scratchpad <UUID> --body-file /tmp/qlmri-<UUID>.md`.
-
-Round-trip to confirm:
-
-```bash
+ansa paper set-scratchpad <UUID> --body-file /tmp/qlmri-<UUID>.md
 ansa paper scratchpad <UUID>
 ```
+
+**Complete when:** the saved body matches the draft, including all headings, or a write or verification failure has been reported.
 
 ### Step 6 — Present and discuss
 
@@ -138,15 +129,19 @@ Show the rendered summary to the user. Ask:
 - "Does this accurately capture the paper? Anything to correct or add?"
 - If the user wants to tag/group this paper (status, topic, reading-list), that's a `collection` workflow — suggest the user run `/ansa-literature-review`. The scratchpad itself is just the QLMRI body.
 
+**Complete when:** the user has seen the summary and can correct it or choose a next action.
+
 ### Step 7 — Surface related papers
 
-The old `references.yaml` / `cited-by.yaml` / `related.yaml` files don't exist in ansa. Use `ansa similar` for semantic neighbors:
+Use the title, citekey and year returned by similarity search without fetching every hit:
 
 ```bash
 ansa paper similar <UUID>
 ```
 
 For citation neighbors, follow `cites` edges through the current neighbors or edge-list interface described by `ansa-reference`. Unresolved DOI-bearing references may appear as `cite_candidate` nodes.
+
+**Complete when:** the user has seen the relevant semantic and citation neighbors or knows why they are unavailable.
 
 ## Rigor Requirements
 
