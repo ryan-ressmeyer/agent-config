@@ -49,9 +49,12 @@ jq -e '.defaultProvider == "openai-codex" and .defaultModel == "gpt-6.3-astra" a
 }
 
 MODELS="$HOME_DIR/.pi/agent/models.json"
-jq -e '.providers["openai-codex"].modelOverrides | .["gpt-6-astra"].contextWindow == 1050000 and .["gpt-6.2-astra"].contextWindow == 1050000 and .["gpt-6.3-astra"].contextWindow == 1050000' \
-  "$MODELS" >/dev/null || {
-  printf 'headless install did not set Astra context to 1050000\n' >&2
+jq -e '
+  .providers["openai-codex"].modelOverrides
+  | with_entries(select(.key | endswith("-astra")))
+  | map_values(.contextWindow) == {"gpt-6-astra": 1050000, "gpt-6.3-astra": 1050000}
+' "$MODELS" >/dev/null || {
+  printf 'headless install produced unexpected Astra context overrides\n' >&2
   exit 1
 }
 
