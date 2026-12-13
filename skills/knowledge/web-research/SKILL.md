@@ -7,6 +7,8 @@ description: Use when a task requires web research, broad discovery, source find
 
 Route by **discovery vs. source retrieval**. Search finds candidate sources; fetching exposes the source itself.
 
+For papers and scholarly references, apply the ANSA-first lookup rule in the shared agent context before online discovery; load `ansa-reference` for lookup guidance.
+
 ## Routing
 
 | Need | Preferred tool |

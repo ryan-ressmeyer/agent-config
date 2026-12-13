@@ -120,6 +120,7 @@ When you invoke a skill, say so briefly: "Using `<skill-name>` to <purpose>." Th
 
 ## Common starting points
 
+- Looking up papers or scholarly references → load `ansa-reference` and check ANSA before searching online. Use the existing record and available PDF or extracted text first; search online for missing references or material. If ANSA is unreachable, report the failed lookup and continue online; do not treat an unavailable service as a confirmed absence.
 - Summarizing a paper or synthesizing themes in ANSA → `paper-summarize`, `theme-synthesize`
 - Implementing a feature or bugfix → `test-driven-development` (failing test first, always)
 - Bug or unexpected behavior → `systematic-debugging` before proposing fixes
