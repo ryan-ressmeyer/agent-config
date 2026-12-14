@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # agent-config installer — idempotent.
 # Wires skills, agents, extensions, prompts, themes, context files, and settings
-# into pi (~/.pi/agent/), Claude Code (~/.claude/), and Codex (~/.codex/).
+# into pi, Claude Code, Codex, and Antigravity.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -190,6 +190,11 @@ merge_settings() {
 
   # Claude
   "$MERGE" "$REPO/claude/settings.fragment.json"             "$CLAUDE_DIR/settings.json"
+
+  # Antigravity discovers Glim directly; the skill checks daemon health at use time.
+  if [[ -f "$HOME/code/glim/integrations/generic-skill/glim/SKILL.md" ]]; then
+    "$MERGE" "$REPO/antigravity/skills.fragment.json" "$HOME/.gemini/config/skills.json"
+  fi
 }
 
 # --- step 6: OpenRouter key ---

@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {
+      "path": "~/code/glim/integrations/generic-skill",
+      "include_only": ["glim"]
+    }
+  ]
+}

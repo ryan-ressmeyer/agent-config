@@ -12,6 +12,7 @@ cp -a \
   "$ROOT/install.sh" \
   "$ROOT/scripts" \
   "$ROOT/pi" \
+  "$ROOT/antigravity" \
   "$ROOT/claude" \
   "$ROOT/ponytail" \
   "$ROOT/shared" \
@@ -58,6 +59,14 @@ jq -e '
   exit 1
 }
 
+# A Glim checkout enables Antigravity discovery without a running daemon.
+MANIFEST="$HOME_DIR/.gemini/config/skills.json"
+[[ ! -e "$MANIFEST" ]] || { echo 'registered Glim without a checkout' >&2; exit 1; }
+GLIM="$HOME_DIR/code/glim/integrations/generic-skill/glim"
+mkdir -p "$GLIM" "${MANIFEST%/*}"
+touch "$GLIM/SKILL.md"
+printf '%s\n' '{"entries":[{"path":"~/my-skills"}]}' >"$MANIFEST"
+
 # Reinstallation updates the managed limit without replacing local configuration.
 jq '
   .providers["openai-codex"].modelOverrides["gpt-6.3-astra"] |=
@@ -75,4 +84,9 @@ cp "$MODELS" "$TMP/models-before.json"
 HOME="$HOME_DIR" "$REPO/install.sh" </dev/null >/dev/null
 cmp "$TMP/models-before.json" "$MODELS"
 
-printf 'headless installation passed (Astra context, local settings, idempotence)\n'
+jq -e '.entries == [
+  {path: "~/my-skills"},
+  {path: "~/code/glim/integrations/generic-skill", include_only: ["glim"]}
+]' "$MANIFEST" >/dev/null || { echo 'Antigravity Glim registration missing, duplicated, or clobbered local skills' >&2; exit 1; }
+
+printf 'headless installation passed (Astra context, Antigravity Glim, local settings, idempotence)\n'

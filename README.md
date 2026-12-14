@@ -69,6 +69,7 @@ agent-config/
    - `pi/settings.fragment.json` + `machines/$HOSTNAME/settings.fragment.json` → `~/.pi/agent/settings.json`
    - `pi/keybindings.fragment.json` → `~/.pi/agent/keybindings.json`
    - `pi/models.fragment.json` → `~/.pi/agent/models.json`; sets a 1,050,000-token context window for `openai-codex/gpt-6.3-astra` and `openai-codex/gpt-6-astra` on every machine, preserving unrelated local model settings.
+   - `antigravity/skills.fragment.json` → `~/.gemini/config/skills.json` when the `glim` skill is present in `~/code/glim`. Antigravity loads the skill without a startup hook. Run `/skills reload` in an open session to pick it up.
    - `claude/settings.fragment.json` → `~/.claude/settings.json`
 6. **Prompts for the OpenRouter API key** during interactive installation if it is absent from `~/.pi/agent/auth.json`; headless runs skip this step.
 7. **Installs the pre-commit hook** (`scripts/check-no-secrets.sh`) into this repo's `.git/hooks/`.
