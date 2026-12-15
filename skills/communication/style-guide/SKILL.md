@@ -42,7 +42,7 @@ These are shared across all contexts.
 4. **Let content carry its own weight.** Never announce importance — demonstrate it.
 5. **Respect the reader's time and intelligence.** Supply the definitions, premises, transitions, and methodological details needed to follow the argument. Leave out what your target reader already assumes. Do not repeat established points, announce obvious conclusions, or add empty reassurance.
 6. **Name the actor; do not anthropomorphize.** Prefer human subjects doing things over inanimate objects performing human actions. Do not give things intentions or awareness: data, cells, and models do not "want", "try", "decide", or "know". Use "whose" only for people ("units with larger diameters", not "units whose diameters were larger"). (Manuscripts may use established domain verbs, such as "The model predicts..." or "These results suggest...".)
-7. **Vary rhythm.** Mix sentence lengths. Don't stack short punchy fragments. Don't let every paragraph end the same way.
+7. **Vary rhythm and syntax.** Mix sentence lengths and clause shapes. Don't stack short punchy fragments, repeat `main clause, subordinate/participial clause` across consecutive sentences, or let every paragraph end the same way.
 8. **Be specific.** No vague declaratives ("The implications are significant"). Name the specific thing.
 
 ## Serial Reading
@@ -281,7 +281,7 @@ preparation or uses an undefined term is wasted work.
 - Any em dash used as a dramatic pivot or repeated emphasis? Replace it.
 - Any passive voice? (Manuscript: acceptable when conventional. Blog/email: find the actor.)
 - Inanimate thing doing a human verb, or "whose" after a thing? Rephrase. (Manuscript: established domain verbs such as "predicts" are acceptable; "whose" is not.)
-- Three consecutive sentences match length? Break one.
+- Three consecutive sentences match length, or neighboring sentences repeat the same clause frame (especially a trailing `, which`, `, where`, `, whereas`, `, although`, or `, -ing` clause)? Reshape one.
 - Any paragraph end with a punchy one-liner? Vary it. A plain sentence stating what the paragraph established is not a punchy one-liner.
 - Does any sentence sound like a pull-quote? Rewrite it.
 - Any adverbs that editorialize or add emphasis without information? Cut them. Preserve precision modifiers such as "approximately".

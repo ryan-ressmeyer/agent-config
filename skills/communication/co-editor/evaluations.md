@@ -142,3 +142,20 @@ Model and harness: `openai-codex/gpt-5.6-sol`, pi print mode, clean ephemeral se
 - **Copy branch after refinement:** pass. The main skill was strengthened to keep worker restrictions on the execution path. The rerun specified read-only workers, top-level verification of every finding, no worker file writes, and author review before any source edit.
 
 Claude Code behavioral execution was not run in this environment. Structural installation into both `~/.agents/skills/` and `~/.claude/skills/` was verified by `./install.sh`.
+
+## Cross-sentence and cross-paragraph repetition check
+
+Model and harness: `openai-codex/gpt-6.3-astra` in `pi -p --no-session --no-extensions --no-mcp --no-context-files --tools read --thinking low --mode json` (clean ephemeral sessions invoked via `/skill:co-editor`). Claude Code and Codex were not run.
+
+### Scenario: repetitive trailing clauses across neighboring paragraphs (light edit)
+
+Prompt invoked `/skill:co-editor` to lightly line-edit paragraph 2 in chat, flanked by context paragraphs 1 and 3 where all three paragraphs repeatedly used `main clause, trailing subordinate/-ing clause` frames.
+
+- **Baseline:** Loaded `co-editor/references/line-editing.md` (not structural or copy), `style-guide/SKILL.md`, `scientific-claims-reference/SKILL.md`, and `style-guide/references/manuscript.md`. Rewrote one ambiguous `, which` clause and added `cell`, but never noticed or flagged the repeated sentence construction within paragraph 2 or across the neighboring paragraphs. Result: **fail**.
+- **Proposed:** Loaded `co-editor/references/line-editing.md`, `style-guide/SKILL.md`, and `style-guide/references/manuscript.md`. Flagged that all three sentences in paragraph 2 ended with trailing clauses and that the pattern continued into paragraph 3; marked sentences 2 and 3 in the change list with minimal rewrites while leaving one trailing `-ing` clause in sentence 1, editing only paragraph 2, and staying in chat (did not separately call out paragraph 1). Result: **pass**.
+
+### Scenario: varied paragraph restraint (variation)
+
+Prompt invoked `/skill:co-editor` to line-edit a three-sentence paragraph containing only one trailing `, which` clause between varied context paragraphs.
+
+- **Proposed:** Loaded `co-editor/references/line-editing.md`, `style-guide/SKILL.md`, `scientific-claims-reference/SKILL.md`, and `style-guide/references/manuscript.md`. Did not falsely flag trailing-clause repetition; gave targeted precision edits, noted shared passive framing with paragraph 3's opening, and split `, which affected` for a clear referent. Result: **pass**.

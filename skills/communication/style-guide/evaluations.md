@@ -82,3 +82,27 @@ Result was **pass after refinement**.
 - Colon restrictions do not prohibit ratios, clock times, formal definitions, or compact lists when no clearer integrated sentence is available.
 - Em dashes remain available for genuine parenthetical interruption and apposition.
 - Evidence attribution and inferential scope remain authoritative in `scientific-claims-reference` rather than being duplicated here.
+
+## Repetitive trailing subordinate and participial clauses
+
+Model and harness: `openai-codex/gpt-6.3-astra` in `pi -p --no-session --no-extensions --no-mcp --no-context-files --tools read --thinking low --mode json` (clean ephemeral sessions via normal skill discovery). Claude Code and Codex were not run.
+
+### Stacked trailing clauses (Methods)
+
+Prompt asked to edit a four-sentence Methods paragraph containing four consecutive `main clause, which/-ing` sentences while preserving all technical details and numbers.
+
+- **Baseline:** Loaded `style-guide/SKILL.md` and `references/manuscript.md`. Replaced `, which` with `, equivalent to` and `, introducing`, and kept `, leaving`, leaving 3 of 4 sentences ending in comma-tacked tails (two consecutive) with all four starting with a main clause or `For subsequent analyses`. Result: **fail**.
+- **Proposed:** Loaded `style-guide/SKILL.md`, `scientific-claims-reference/SKILL.md`, and `references/manuscript.md` (`co-editor` remained inactive). Eliminated both `, which` clauses and `, giving`, fronting `Because` in sentence 2 and integrating sentence 3 while preserving all numbers and details. No two consecutive `main clause, which/-ing` sentences remained, though sentence 1 retained `, equivalent to` and sentence 2 appended `, biasing`. Result: **pass** (minor residual trailing tail).
+
+### Colon-bridge replacement
+
+Prompt asked to edit two colon-bridged manuscript sentences (`The analysis has a structural problem: movement and retinal input covary. Another limitation remains: eye speed drops near the edge of the screen.`) without changing meaning.
+
+- **Baseline:** Loaded `style-guide/SKILL.md`, `scientific-claims-reference/SKILL.md`, and `references/manuscript.md`. Removed both colons but reproduced the reference's former `, which` example verbatim (`Movement and retinal input covary, which creates a structural problem for the analysis.`). Result: **fail**.
+- **Proposed:** Loaded the same files. Removed both colons without introducing `, which` (`Because movement and retinal input covary, the analysis faces a structural problem.`). Result: **pass**.
+
+### Stacked trailing clauses variation (Discussion)
+
+Prompt asked to edit a three-sentence Discussion paragraph ending in `, although`, `, as do`, and `, which` while preserving all claims and qualifications.
+
+- **Proposed:** Loaded `style-guide/SKILL.md`, `scientific-claims-reference/SKILL.md`, and `references/manuscript.md`. Kept one trailing `, although` in sentence 1, fronted the anatomical caveat in sentence 2, and coordinated sentence 3 (`… was beyond the scope of this study but may be necessary …`), preserving all claims and qualifications. Result: **pass**.

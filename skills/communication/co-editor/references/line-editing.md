@@ -9,7 +9,8 @@ Before revising a unit, determine:
 - what job it performs in the agreed scope;
 - what the reader knows at its opening;
 - what claim or transition the next unit needs from it;
-- which factual claims, qualifications, citations, and technical terms must remain.
+- which factual claims, qualifications, citations, and technical terms must remain;
+- whether neighboring sentences, or the immediately preceding and following paragraphs, repeat the same sentence construction (for example, consecutive `main clause, trailing subordinate/-ing clause` frames or repeated paragraph openings/endings).
 
 Check method descriptions against the code and claims against their sources when drafting new prose or when the author asks you to evaluate accuracy or validity. Otherwise, treat the author's existing wording as accurate and work on the prose. Do not introduce a number, finding, or citation detail from memory; check it or ask the author. Do not turn source checking into a separate review pipeline.
 
@@ -17,7 +18,7 @@ Check method descriptions against the code and claims against their sources when
 
 For the current paragraph or passage:
 
-1. Briefly identify the main communication problem when a diagnosis will help the author evaluate the draft.
+1. Briefly identify the main communication problem when a diagnosis will help the author evaluate the draft. If neighboring sentences or adjacent paragraphs repeat a clause frame, flag the pattern and mark the affected sentences for variation in step 2 (or list them below the draft when the request calls for light edits).
 2. Before presenting the draft, list every change to the existing wording, one line each with its reason. Include word substitutions, reordering, punctuation, and cuts, and name each deleted sentence or point so the author can ask to keep it. When drafting new prose instead of revising existing text, list the choices the author should check and anything you left out.
 3. Present one complete revised paragraph. After piecemeal edits, or when the author asks to compare, show the current and revised paragraphs in full and in reading order.
 4. Wait for the author's response. Their returned wording becomes the current draft.

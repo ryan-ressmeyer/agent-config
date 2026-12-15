@@ -14,7 +14,7 @@ Preserve scientific meaning before improving style. Give the reader the definiti
 - Prefer one main action or claim per sentence. Split a sentence that combines the question, method, result, and interpretation.
 - Prefer sentences that can be understood in one reading. Sentence length is not itself the target.
 - Use a longer sentence when it expresses a comparison, dependency, or qualification more clearly than several short sentences would.
-- Vary sentence length without stacking fragments or producing a sequence of equally weighted short statements.
+- Vary clause structure as well as sentence length across neighboring sentences and adjacent paragraphs, without stacking fragments or producing a sequence of equally weighted short statements. Putting the main verb early does not mean ending sentence after sentence with a comma-tacked subordinate or participial clause (`, which`, `, where`, `, whereas`, `, although`, `, as`, or `, -ing`). A single such sentence is fine; when two or more cluster nearby, break the pattern by splitting into two sentences, fronting a brief condition or contrast, integrating a restrictive modifier, or coordinating the actions.
 
 ### Colons
 
@@ -28,7 +28,7 @@ Avoid constructions such as these.
 
 State the relationship directly instead.
 
-> Movement and retinal input covary, which creates a structural problem for the analysis.
+> Because movement and retinal input covary, the analysis faces a structural problem.
 
 > Split the claim and explanation into separate sentences.
 
