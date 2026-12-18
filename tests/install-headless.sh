@@ -67,6 +67,13 @@ mkdir -p "$GLIM" "${MANIFEST%/*}"
 touch "$GLIM/SKILL.md"
 printf '%s\n' '{"entries":[{"path":"~/my-skills"}]}' >"$MANIFEST"
 
+# The pinned Pi package checkout enables Codex discovery without a running daemon.
+CODEX_GLIM="$HOME_DIR/.codex/skills/glim"
+[[ ! -e "$CODEX_GLIM" && ! -L "$CODEX_GLIM" ]] || { echo 'linked Codex Glim without a Pi package' >&2; exit 1; }
+PI_GLIM="$HOME_DIR/.pi/agent/git/github.com/ryan-ressmeyer/glim/integrations/generic-skill/glim"
+mkdir -p "$PI_GLIM"
+touch "$PI_GLIM/SKILL.md"
+
 # Reinstallation updates the managed limit without replacing local configuration.
 jq '
   .providers["openai-codex"].modelOverrides["gpt-6.3-astra"] |=
@@ -89,4 +96,6 @@ jq -e '.entries == [
   {path: "~/code/glim/integrations/generic-skill", include_only: ["glim"]}
 ]' "$MANIFEST" >/dev/null || { echo 'Antigravity Glim registration missing, duplicated, or clobbered local skills' >&2; exit 1; }
 
-printf 'headless installation passed (Astra context, Antigravity Glim, local settings, idempotence)\n'
+[[ "$(readlink "$CODEX_GLIM")" == "$PI_GLIM" ]] || { echo 'Codex Glim link missing or not pointing at the Pi package' >&2; exit 1; }
+
+printf 'headless installation passed (Astra context, Antigravity Glim, Codex Glim, local settings, idempotence)\n'

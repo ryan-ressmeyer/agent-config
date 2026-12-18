@@ -121,6 +121,12 @@ install_symlinks() {
   symlink "$REPO/pi/prompts"    "$PI_DIR/prompts"
   symlink "$REPO/pi/themes"     "$PI_DIR/themes"
   symlink "$REPO/claude/hooks/glim-context.sh" "$CLAUDE_DIR/hooks/glim-context.sh"
+
+  # Codex discovers the pinned Pi package's Glim skill; the skill checks daemon health at use time.
+  local glim="$PI_DIR/git/github.com/ryan-ressmeyer/glim/integrations/generic-skill/glim"
+  if [[ -f "$glim/SKILL.md" ]]; then
+    symlink "$glim" "$CODEX_DIR/skills/glim"
+  fi
 }
 
 # --- step 3: managed pi config files ---

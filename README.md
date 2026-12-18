@@ -63,6 +63,7 @@ agent-config/
 2. **Creates symlinks:**
    - Each `skills/<category>/<name>/` → `~/.claude/skills/<name>` and `~/.agents/skills/<name>`
    - `pi/{extensions,prompts,themes}/` → `~/.pi/agent/{extensions,prompts,themes}`
+   - The `glim` skill from the pinned Pi package → `~/.codex/skills/glim`, when Pi has installed the package. Codex loads it at session start; it stays out of `~/.agents/skills` because Pi already loads it from the package.
 3. **Installs extension configuration:** copies the Blackhole config into `~/.pi/agent/` and the Ponytail config into `${XDG_CONFIG_HOME:-$HOME/.config}/ponytail/`. Ponytail defaults to `full` mode through the shared configuration for Pi, Claude Code, and Codex. All Pi subagents load it. Scout allows Ponytail and the `ssh-inspect.ts` extension. Run `/ponytail off` to disable it for a session.
 4. **Generates context files** (NOT symlinks): concatenates `machines/$HOSTNAME/context.md` + `shared/AGENTS.md` (machine first, shared second) into `~/.pi/agent/AGENTS.md`, `~/.claude/CLAUDE.md`, and `~/.codex/AGENTS.md`.
 5. **Merges settings fragments** idempotently:
