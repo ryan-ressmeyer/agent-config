@@ -17,6 +17,8 @@
   - A single speaker-note HTML comment block is appended to each slide, containing
     the prose from the script.md block whose selector covers that slide.
   - Slides not covered by any script block get an empty notes block and a warning.
+- With --mixed-notes, complete script passages replace addressed notes. Slides with
+  no script block or a conflicting draft retain their inline notes.
 """
 
 from __future__ import annotations
@@ -28,13 +30,15 @@ from pathlib import Path
 
 # When invoked as a script via `uv run`, __package__ is unset; ensure tools/ is importable.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from parser import COMMENT_RE, SlidesDoc, parse_script, parse_slides, route  # noqa: E402
+from parser import COMMENT_RE, SlidesDoc, parse_script, parse_slides, route
 
 # Placeholder for a stripped comment; see strip_slide_comments. Never survives output.
 SENTINEL = "\x00"
 
 
-def strip_slide_comments(body: str, slide_id: str) -> tuple[str, list[str]]:
+def strip_slide_comments(
+    body: str, slide_id: str, *, preserve_inline: bool = False
+) -> tuple[str, list[str]]:
     """Strip non-directive comments from a slide body. Returns (new_body, warnings).
 
     Stripped comments are replaced with SENTINEL rather than "", and any line left
@@ -71,6 +75,8 @@ def strip_slide_comments(body: str, slide_id: str) -> tuple[str, list[str]]:
                 return m.group(0)
         if AUTHOR_COMMENT_RE.match(first_line):
             return SENTINEL  # silently stripped
+        if preserve_inline:
+            return m.group(0)
         # Anything else: stripped with warning if non-trivial.
         word_count = len(stripped.split())
         if word_count >= 3:
@@ -92,7 +98,9 @@ def strip_slide_comments(body: str, slide_id: str) -> tuple[str, list[str]]:
     return "\n".join(kept), warnings
 
 
-def render(slides: SlidesDoc, notes: dict[str, str]) -> tuple[str, list[str]]:
+def render(
+    slides: SlidesDoc, notes: dict[str, str], *, preserve_inline: set[str] | None = None
+) -> tuple[str, list[str]]:
     warnings: list[str] = []
     chunks: list[str] = []
 
@@ -103,6 +111,12 @@ def render(slides: SlidesDoc, notes: dict[str, str]) -> tuple[str, list[str]]:
     rendered_slides: list[str] = []
     for slide in slides.slides:
         body = "\n".join(slide.body_lines)
+        if preserve_inline is not None and slide.id in preserve_inline:
+            cleaned, warnings_for_slide = strip_slide_comments(body, slide.id, preserve_inline=True)
+            warnings.extend(warnings_for_slide)
+            cleaned = cleaned.strip("\n")
+            rendered_slides.append(f"\n{cleaned}\n")
+            continue
         cleaned, warn = strip_slide_comments(body, slide.id)
         warnings.extend(warn)
         cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip("\n")
@@ -120,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--slides", type=Path, default=Path("slides.md"))
     ap.add_argument("--script", type=Path, default=Path("script.md"))
+    ap.add_argument("--mixed-notes", action="store_true",
+                    help="keep inline notes when the corresponding script is absent or unfinished")
     ap.add_argument("--output", "-o", type=Path, required=True,
                     help="Path to write the compiled Marp .md")
     args = ap.parse_args(argv)
@@ -142,8 +158,24 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    notes, rw = route(slides_doc, script_doc)
-    rendered, render_warnings = render(slides_doc, notes)
+    if args.mixed_notes:
+        from performance import note_routes
+
+        routes = note_routes(slides_doc, script_doc, mixed_notes=True,
+                             script_source=str(args.script))
+        notes = {slide_id: block.body for slide_id, block in routes.blocks.items()}
+        preserve_inline = {slide.id for slide in slides_doc.slides if slide.id not in notes}
+        rendered, render_warnings = render(slides_doc, notes, preserve_inline=preserve_inline)
+        rw = [
+            *routes.warnings,
+            *(f"slide {slide.id!r} has no script block or inline notes"
+              for slide in slides_doc.slides
+              if slide.id not in notes and slide.id not in routes.inline
+              and slide.id not in routes.draft_gaps),
+        ]
+    else:
+        notes, rw = route(slides_doc, script_doc)
+        rendered, render_warnings = render(slides_doc, notes)
 
     for w in sw + scw + rw + render_warnings:
         print(f"warning: {w}", file=sys.stderr)

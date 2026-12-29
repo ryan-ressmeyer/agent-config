@@ -38,7 +38,7 @@ Start with whichever piece helps the user most. Repeat this step and the timing 
 
 Use `marp-presentation-reference` for the format, selector routing, visual conventions and build behavior. Use the starter files below only for a new deck. Give slides stable IDs. In a new deck, `script.md` is available immediately. Write any ready prose there and mark unfinished passages with `TODO:`. For speech before there is a slide, draft the words directly and add a minimal slide with a matching ID when routing them.
 
-**Existing inline notes need special care.** The bundled compiler switches the entire deck to script notes at the first routed block. For a local edit to an inline deck, write the passage verbatim in its existing notes and preserve the rest. Follow the Marp reference for a deliberate migration. Never initialize a partial script over unrelated inline notes.
+**Existing inline notes need special care.** For a local edit, draft verbatim in the existing `SPEAKER NOTES` comment. A single routed block switches the default compiler to script notes across the deck. For a deliberate incremental migration, follow the Marp reference and use `--mixed-notes` consistently for compilation, builds and timing. Check support before adding a partial script to an older deck.
 
 **Complete when** the requested draft exists, the reasoning can be traced to its sources, and remaining gaps are explicit. A figure, a script or a trial reveal can each be reviewed on its own.
 
@@ -46,10 +46,14 @@ Use `marp-presentation-reference` for the format, selector routing, visual conve
 
 Keep the **budget**, **script estimate**, **duration of any supplied audio** and **timed rehearsal** distinct. Report the basis of every duration. Slide counts, assigned `TIME:` ranges and section budgets cannot establish runtime. Never fit an estimate to the target.
 
-1. Count the actual spoken text with a tool such as `wc -w` on the extracted prose. Include spoken transitions. Count a shared script block once across its reveals, even if presenter notes repeat on each slide. Exclude labels, instructions, cues, TODOs and Q&A backups. Identify outline-only passages and unclear mixtures of prose and notes as gaps.
+From the deck directory run `uv run tools/timing.py` for the main talk or pass `@first..last` for one passage. Use `--json` to inspect the exact words and cues. For older decks without the command, run `uv run "$HOME/.agents/skills/presentation-planning/assets/tools/timing.py"` there. Supply `--legacy-cues` only for old scripts with bare directions such as `(advance)`. New scripts use `@(->)`, `@(play)`, `@(pause 8s)` and `@(wait for video)`. Read [timing options and output](references/timing.md) for sections, budgets, mixed notes, legacy cues or unexpected results.
+
+1. Inspect the extracted speech and gaps. Include spoken transitions. Count a shared script block once across its reveals, even if presenter notes repeat on each slide. Exclude labels, instructions, cues, TODOs and Q&A backups. Identify outline-only passages and unclear mixtures of prose and notes as gaps. Before slides exist, count just the drafted speech with `wc -w`.
 2. Account for non-overlapping waits, such as an audience task or the silent portion of a movie. Count simultaneous speech and video once. Exclude pauses already reflected in a measured pace. Flag unknown waits.
 3. With a speaker-supplied or calibrated rate, give its source and estimate seconds as `60 × spoken words / words per minute + additional silent seconds`. Without a rate, report the count and known waits. If the budget exceeds the known waits, you can report the required pace as `60 × words / (budget seconds − silent seconds)`. Flag a budget consumed entirely by waits.
 4. Report the passage estimate against its target when available. For the whole talk, identify coverage and missing sections. Give a subtotal for covered material and leave the total unknown while gaps remain. A gap never contributes zero seconds. Recompute after edits instead of hand-writing cumulative timestamps.
+
+For narration or synchronized slide review, follow [the local preview guide](references/preview.md). From the deck, run `uv run "$HOME/.agents/skills/presentation-planning/scripts/speech/preview.py" @id --marp --output /path/to/private-preview`. Omit `--marp` for audio and transcript alone. Rerun after edits and reload the same `index.html`. Check the visible sequence against the words, movie cues, skipped passages and measured audio. For later checks, use the installed timing command with `--audio /path/to/private-preview/timeline.json` and matching selectors and cue options. Keep ordinary timing checks model-free. Use [the audition guide](references/speech.md) for voice comparisons.
 
 A 15-second demonstration with 23 spoken words and 8 seconds of audience silence leaves 7 seconds for speech. It would require about 197 wpm. That number describes the budget. It says nothing about how fast the speaker will talk.
 
@@ -65,7 +69,7 @@ Wait for the user's choice before removing, compressing or demoting substantive 
 
 ## 6. Close the iteration
 
-Regenerate changed assets with the project's renderer. For structural edits to a scripted deck, inspect `uv run tools/script_format.py --dry-run` and reconcile routing before applying any reformat. After edits to slides, script or embedded assets run `./build.sh` from the deck directory. Inspect the affected rendered pages and presenter notes, including neighboring builds. Resolve failures and unexpected warnings before reporting success.
+Regenerate changed assets with the project's renderer. For structural edits to a scripted deck, inspect `uv run tools/script_format.py --dry-run` and reconcile routing before applying any reformat. After edits to slides, script or embedded assets run `./build.sh` from the deck directory, adding `--mixed-notes` during incremental migration. Inspect the affected rendered pages and presenter notes, including neighboring builds. Resolve failures and unexpected warnings before reporting success.
 
 Return the reviewable passage, timing evidence and the next open decision. When the user is ready to rehearse, suggest a timed run and use any observations in `rehearsal-notes.md` to guide the next edit. Rehearsal is optional.
 

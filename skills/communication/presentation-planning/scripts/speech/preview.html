@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration preview</title>
+<style>
+:root{--ink:#1b3436;--action:#09695d;--soft:#e0f1e9;--muted:#55676a;--border:#d2dbd8;--rust:#913f21}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1250px;padding:0 4vw 2rem;background:#f8f9f6;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:1.4rem 0;border-bottom:1px solid var(--border)}
+h1{overflow-wrap:anywhere;font-size:1.2rem;letter-spacing:-.03em;margin:0}
+h1::before{content:"";display:inline-block;background:var(--action);width:.58rem;height:.58rem;border-radius:50%;margin-right:.55rem}
+a{color:var(--action);text-underline-offset:3px}
+h2{font:normal clamp(1.55rem,2.5vw,2.1rem)/1.15 Georgia,serif;margin:.35rem 0 .55rem;letter-spacing:-.02em}
+small,summary,label,header span{font-size:.865rem;color:var(--muted)}
+a,button,label,summary,input[type=checkbox]{cursor:pointer}
+button,input{color:inherit;font:inherit}
+input{accent-color:var(--action)}
+button{background:none;border:none;text-align:left;padding:.55rem .65rem;border-radius:6px}
+button:hover{background:#eef0ed}
+:focus-visible{outline:3px solid #b35d2d;outline-offset:2px}
+.warning{color:var(--rust)}
+#summary{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:.8rem;padding:1.25rem 0}
+#summary strong{display:block;font:500 clamp(1.35rem,2.55vw,2rem)/1.3 system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#player{padding:.6rem 1rem .85rem;background:white;border:1px solid var(--border);border-radius:12px}
+audio{width:100%;display:block;margin-bottom:.4rem}
+#sections button{display:block;width:100%;font-size:.9rem}
+#sections,#issues{margin:.9rem 0 0;font-size:.88rem;overflow-wrap:anywhere}
+#issues div{padding:.25rem 0}
+main{display:grid;grid-template-columns:minmax(230px,32%) minmax(0,1fr);gap:3vw;margin-top:1.65rem}
+article,nav{min-width:0;overflow-wrap:anywhere}
+#filter{width:100%;background:#fff;border:1px solid #b9c5c2;padding:.5rem .75rem;border-radius:7px}
+#passages{margin-top:.6rem;max-height:55vh;overflow-y:auto;padding:3px;scrollbar-width:thin}
+#passages button,#transcript button{width:100%;display:grid;grid-template-columns:4rem 1fr;gap:5px;font-size:.9rem}
+#passages button[hidden]{display:none}
+button[aria-current=true]{background:var(--soft);color:#09594d}
+time{font:normal .8rem/1.8 ui-monospace,monospace;color:var(--action)}
+#transcript{margin-top:1rem}
+#transcript button{padding:.65rem .5rem;font:1.12rem/1.55 Georgia,serif}
+#transcript .cue{font:500 .86rem/1.6 system-ui;color:var(--muted);padding:.3rem .5rem}
+#transcript p{color:var(--rust)}
+@media(max-width:730px){
+ header{padding:.8rem 0}#summary{grid-template-columns:1fr 1fr;padding:.85rem 0}
+ main{display:block;margin-top:1.1rem}#passages{max-height:8.5rem;margin:.3rem 0 1rem;border-bottom:1px solid var(--border)}
+ #player{padding:.5rem}#transcript button{font-size:1.03rem;grid-template-columns:3.3rem 1fr}
+}
+
+[hidden]{display:none!important}
+#passages{position:relative}
+#transport{display:flex;align-items:center;gap:.3rem;margin-bottom:.42rem}
+#transport button{font-size:.86rem;font-weight:550;color:var(--action);padding:.35rem .6rem}
+#transport button:disabled{color:#7b8885;cursor:default;background:transparent}
+#transport #replay:not(:disabled){background:var(--soft)}
+#transport #replay:hover:not(:disabled){background:#cbe6d9}
+#slide-label{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+#stage{background:#101010;line-height:0;overflow:hidden;aspect-ratio:16/9;border-radius:9px}
+#stage iframe{width:100%;height:100%;border:0;pointer-events:none}
+.visual{max-width:1840px;padding:0 2.5vw 1.5rem}
+.visual #overview{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+ border-bottom:1px solid var(--border);margin-bottom:1.25rem;padding:1rem 0}
+.visual header{display:block;border:0;padding:0}
+.visual header span{display:block;margin-top:.15rem}
+.visual #summary{display:flex;gap:2.7vw;padding:0}
+.visual #summary strong{font-size:clamp(1.22rem,1.5vw,1.65rem)}
+.visual #workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,27vw,420px);gap:1.8vw}
+.visual #stage{max-height:calc(100vh - 254px);margin:auto}
+.visual #player{padding:.8rem 0 0;border:none;background:none}
+.visual audio{margin-bottom:.3rem}
+.visual main{display:flex;flex-direction:column;margin:0;gap:1rem}
+.visual #passages{height:26vh;margin:.5rem 0 0}
+.visual #passages button{grid-template-columns:3.45rem 1fr;padding:.46rem .6rem}
+.visual article{border-top:1px solid var(--border);padding-top:.8rem}
+.visual h2{font-size:1.4rem;margin:.35rem 0 .15rem}
+.visual #transcript{margin-top:.55rem;max-height:33vh;overflow-y:auto;position:relative;scrollbar-width:thin;padding:3px}
+.visual #transcript button{grid-template-columns:3.4rem 1fr;text-align:left}
+.visual #transcript button:not(.cue){font-size:1.03rem}
+.visual #coverage{font-size:.81rem}
+#issues .warning{font-weight:550}
+#issues button{font-size:.85rem;padding:.16rem .6rem;margin-right:.5rem;color:var(--action);background:var(--soft)}
+#passage-issues:not(:empty){margin-top:.65rem;padding:.45rem .65rem;border-left:3px solid #bc714c;background:#fff3e7;font-size:.86rem}
+@media(max-width:980px){
+ .visual #workspace{display:block}
+ .visual #overview{gap:.5rem;margin-bottom:.8rem;padding:.75rem 0}
+ .visual #summary{gap:1rem;flex-wrap:wrap}
+ .visual #stage{max-height:none}
+ .visual main{display:grid;margin-top:1rem;grid-template-columns:34% minmax(0,1fr);gap:1rem}
+ .visual #passages,.visual #transcript{height:auto;max-height:40vh}
+ .visual article{border-top:none;padding-top:0}
+}
+@media(max-width:660px){
+ .visual #summary{display:grid;grid-template-columns:1fr 1fr;gap:.45rem 2rem}
+ .visual #summary strong{font-size:1.1rem}
+ .visual main{display:block}
+ .visual #passages{max-height:8.5rem;margin-bottom:.85rem}
+ #transport{flex-wrap:wrap}
+ #slide-label{width:100%;text-align:left;margin:0}
+}
+</style>
+<div id="overview">
+<header><h1>Narration preview</h1><span id="voice"></span></header>
+<div id="summary">
+  <div><small id="basis">Kokoro audio</small><strong id="duration"></strong></div>
+  <div><small>Script estimate</small><strong id="estimate"></strong></div>
+  <div><small>Budget</small><strong id="budget"></strong></div>
+  <div><small>Audio minus budget</small><strong id="difference"></strong></div>
+</div>
+</div>
+<div id="workspace">
+<div>
+<div id="stage" hidden><iframe title="Marp slide" sandbox="allow-same-origin" tabindex="-1"></iframe></div>
+<section id="player" aria-label="Narration">
+  <div id="transport">
+    <button id="previous" title="Previous passage (Alt + Left)">← Previous</button>
+    <button id="replay" title="Play from the start of this passage">↻ Replay passage</button>
+    <button id="next" title="Next passage (Alt + Right)">Next →</button>
+    <small id="slide-label" hidden></small>
+  </div>
+  <audio src="narration.wav" controls preload="metadata" aria-label="Synthetic speech"></audio>
+  <div class="row"><small id="coverage"></small>
+  <small><a href="narration.wav" download>Save WAV</a> · <a href="timeline.json" download>Timeline</a></small></div>
+</section>
+<details id="sections"><summary>Section times and budgets</summary></details>
+<details id="issues"><summary class="warning"></summary><div></div></details>
+</div>
+<main>
+ <nav aria-label="Passages">
+  <input id="filter" type="search" aria-label="Find a passage" placeholder="Find a passage or phrase">
+  <div id="passages"></div>
+ </nav>
+ <article>
+  <div class="row"><small id="position"></small><label><input type="checkbox" id="expanded"> Show pronunciation edits</label></div>
+  <h2 id="title"></h2><small id="source"></small>
+  <div id="passage-issues" class="warning"></div>
+  <div id="transcript"></div>
+ </article>
+</main>
+</div>
+<script type="application/json" id="report">{{REPORT}}</script>
+<script type="application/json" id="deck">{{DECK}}</script>
+<script>{{PLAYBACK}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const write = (id, text) => byId(id).textContent = text;
+const report = JSON.parse(byId("report").textContent);
+const {audio, passages, cache} = report, rate = audio.sample_rate;
+const player = document.querySelector("audio");
+document.title = report.title;
+document.querySelector("h1").textContent = report.title;
+function clock(seconds, precise = false) {
+  if (seconds === null) return "Unknown";
+  const ticks = precise ? Math.round(seconds*100) : Math.floor(seconds)*100;
+  const rest = (ticks % 6000 / 100).toFixed(precise ? 2 : 0);
+  return Math.floor(ticks/6000) + ":" + rest.padStart(precise ? 5 : 2,"0");
+}
+const nameOf = row => row.slide_ids[0].replaceAll("-", " ").replace(/^./, ch => ch.toUpperCase());
+const incomplete = audio.seconds === null;
+write("voice", "Kokoro  ·  " + audio.profile.voice + "  ·  " + audio.profile.speed + "×  ·  " + report.scope);
+if (incomplete) {
+  write("basis", "Partial audio · total unknown");
+  byId("duration").className = "warning";
+}
+write("duration",clock(audio.subtotal_seconds,true));
+write("estimate",clock(report.estimate_seconds,true));
+write("budget",clock(report.budget_seconds));
+const delta = audio.delta_seconds;
+write("difference",delta === null ? "—" : (delta > 0 ? "+" : delta < 0 ? "−" : "") + clock(Math.abs(delta),true));
+if (delta > 0) byId("difference").className = "warning";
+write("coverage", passages.filter(p => !p.gaps.length).length + " of " + passages.length +
+  " passages  ·  " + audio.words.toLocaleString() + " words voiced  ·  " + cache.hits + " clips reused  ·  " + cache.misses + " generated");
+const sections = Object.entries(report.sections);
+byId("sections").hidden = !sections.length;
+for (const [name, section] of sections) {
+  const row = passages.find(p => p.slide_ids[0] === section.slide_ids[0]);
+  const button = document.createElement("button");
+  const seconds = section.audio.seconds;
+  const timing = seconds === null ? clock(section.audio.subtotal_seconds,true) + " recorded · total unknown" : clock(seconds,true);
+  const budget = section.budget_seconds === null ? "" : " · budget " + clock(section.budget_seconds);
+  button.textContent = name + "  ·  " + timing + budget;
+  button.onclick = () => {
+    byId("filter").value = "";
+    byId("filter").dispatchEvent(new Event("input"));
+    byId("passages").children[passages.indexOf(row)].click();
+  };
+  byId("sections").append(button);
+}
+let current, highlighted, playback, lastSlide, gap;
+const issues = new Set(), notes = new Map();
+function passageIssues() {
+  byId("passage-issues").replaceChildren(...(notes.get(current) || []).map(text=>{
+    const line = document.createElement("div");
+    line.textContent = text;
+    return line;
+  }));
+}
+const skipped = passages.filter(p => p.gaps.length).length;
+function warn(message) {
+  if (issues.has(message)) return;
+  issues.add(message);
+  const box = byId("issues");
+  box.hidden = false;
+  box.querySelector("summary").textContent =
+    (skipped ? skipped + " skipped passage" + (skipped===1?"":"s") + ". " : "") +
+    "Review timing and playback notes (" + issues.size + ")";
+  const line = document.createElement("div");
+  const id = message.match(/(?:^|\()@([^\s:()]+)/)?.[1];
+  const row = id && passages.find(p=>p.slide_ids.includes(id));
+  if (row) {
+    if (!notes.has(row)) notes.set(row,[]);
+    notes.get(row).push(message);
+    if (row===current) passageIssues();
+    const button = document.createElement("button");
+    button.textContent = "Go to passage";
+    button.onclick = () => { select(row); box.open = false; byId("player").scrollIntoView({block:"nearest"}); };
+    line.append(button);
+  }
+  line.append(document.createTextNode(message));
+  box.querySelector("div").append(line);
+}
+byId("issues").hidden = true;
+if (skipped) warn("Select a gap in the passage list to see why it was skipped. No time has been assigned to missing material.");
+[...report.playback_issues, ...report.warnings].forEach(warn);
+
+function addLine(parent, seconds, label, act) {
+  const button = document.createElement("button"), stamp = document.createElement("time");
+  stamp.textContent = seconds === null ? "Gap" : clock(seconds);
+  button.append(stamp, document.createTextNode(label));
+  button.addEventListener("click",act);
+  byId(parent).append(button);
+  return button;
+}
+const recorded = passages.filter(p => p.start_frame !== null);
+const playable = (row, direction) => {
+  const i = passages.indexOf(row);
+  return direction > 0 ? passages.slice(i+1).find(p=>p.start_frame!==null)
+    : passages.slice(0,i).reverse().find(p=>p.start_frame!==null);
+};
+function reveal(list, button) {
+  if (!button.hidden && (button.offsetTop < list.scrollTop || button.offsetTop+button.offsetHeight > list.scrollTop+list.clientHeight))
+    list.scrollTop = button.offsetTop - list.clientHeight/3;
+}
+function show(row) {
+  current = row;
+  passageIssues();
+  const index = passages.indexOf(row);
+  const list = byId("passages");
+  Array.from(list.children).forEach((b,i) => b.setAttribute("aria-current",i===index));
+  reveal(list, list.children[index]);
+  byId("previous").disabled = !playable(row,-1);
+  byId("next").disabled = !playable(row,1);
+  byId("replay").disabled = row.start_frame === null;
+  highlighted = null;
+  write("position","Passage " + (index+1) + " of " + passages.length + "  ·  " + row.word_count + " words");
+  write("title",nameOf(row));
+  write("source",clock(row.audio_seconds,true) + "  ·  " + row.slide_ids.length + (row.slide_ids.length===1?" slide":" slides") +
+    "  ·  " + row.source.path.split("/").pop() + " line " + row.source.line);
+  byId("transcript").replaceChildren();
+  if (row.gaps.length) {
+    const note = document.createElement("p");
+    note.textContent = "Skipped in this preview. " + row.gaps.join(" ");
+    byId("transcript").append(note);
+    return;
+  }
+  for (const e of row.events) {
+    const t = e.start_frame / rate;
+    const cue = {pause:"Pause for " + e.seconds + " s", "wait-for-video":"Remaining video · " + e.audio_seconds.toFixed(2)+" s",
+      advance:e.action==="play"?"Play video":e.action==="fragment"?"Reveal":"Advance",play:"Play video"}[e.kind];
+    const button = addLine("transcript",t,cue || (byId("expanded").checked?e.expanded:e.text),()=>seek(t));
+    if (cue) button.className="cue";
+  }
+}
+const frameNow = () => Math.round(player.currentTime*rate);
+const rowAt = frame => recorded.find(p=>p.start_frame<=frame && frame<p.end_frame) || recorded.at(-1);
+const eventAt = (row,frame) => row.events.find(e=>e.start_frame<=frame && frame<e.end_frame);
+let running = false, animation;
+function syncSlide(navigateFrom) {
+  if (!playback) return;
+  const id = gap ? playback.showSlide(gap.slide_ids[0])
+    : playback.sync(frameNow()/rate, running && !player.paused && !player.seeking && !player.ended, player.playbackRate, navigateFrom);
+  if (lastSlide === id) return;
+  lastSlide = id;
+  const ids = report.visual.slide_ids;
+  write("slide-label",id ? "Slide " + (ids.indexOf(id)+1) + " / " + ids.length + "  ·  @" + id : "Slide unavailable");
+}
+function follow(navigateFrom) {
+  syncSlide(navigateFrom);
+  if (gap) return;
+  const frame = frameNow(), row = rowAt(frame);
+  if (current!==row) show(row);
+  const event = eventAt(row,frame);
+  if (highlighted===event) return;
+  highlighted = event;
+  const list = byId("transcript");
+  Array.from(list.children).forEach((button,i) => {
+    const active = row.events[i]===event;
+    button.setAttribute("aria-current",active);
+    if (active && report.visual) reveal(list,button);
+  });
+}
+function tick() {
+  follow();
+  if (running) animation = requestAnimationFrame(tick);
+}
+function seek(t, navigateFrom) {
+  gap = null;
+  player.currentTime = Math.max(0,Math.min(t,audio.subtotal_seconds));
+  follow(navigateFrom);
+}
+function select(row) {
+  if (!row) return;
+  if (row.start_frame !== null) seek(row.start_frame/rate, lastSlide);
+  else {
+    player.pause();
+    gap = row;
+    show(row);
+    syncSlide();
+    remember();
+  }
+}
+for (const row of passages) {
+  const t = row.start_frame===null ? null : row.start_frame/rate;
+  addLine("passages",t,nameOf(row),()=>select(row));
+}
+
+const searchable = passages.map(p=>[...p.slide_ids.map(id=>"@"+id),nameOf(p),...p.events.map(e=>e.text)].join(" ").toLowerCase());
+byId("filter").oninput = e => Array.from(byId("passages").children).forEach((b,i)=>{
+  b.hidden=!searchable[i].includes(e.target.value.trim().toLowerCase());
+});
+byId("expanded").onchange = ()=>{ show(current); if (!current.gaps.length) follow(); };
+byId("previous").onclick = () => select(playable(current,-1));
+byId("next").onclick = () => select(playable(current,1));
+function play() {
+  player.play().catch(error => { if (error.name !== "AbortError") warn("Narration unavailable. " + error.message); });
+}
+byId("replay").onclick = () => { select(current); play(); };
+document.addEventListener("keydown",event=>{
+  if (event.target.closest("audio,input,button,summary,a") || event.ctrlKey || event.metaKey) return;
+  if (event.key==="ArrowLeft" || event.key==="ArrowRight") {
+    const direction = event.key==="ArrowLeft" ? -1 : 1;
+    if (event.altKey) select(playable(current,direction));
+    else seek(player.currentTime+direction*5);
+  } else if (event.code==="Space") {
+    if (player.paused) play(); else player.pause();
+  } else return;
+  event.preventDefault();
+});
+
+// Keep the anchor relative to the words. Earlier edits can change every timestamp.
+const bookmark = "kokoro.preview:" + location.pathname;
+let restored = false;
+function remember() {
+  if (!restored || player.seeking) return;
+  const frame = frameNow(), row = gap || rowAt(frame);
+  const event = !gap && eventAt(row,frame);
+  try {
+    if (player.ended) localStorage.removeItem(bookmark);
+    else localStorage.setItem(bookmark, JSON.stringify({
+      id: row.slide_ids[0], index: row.events.indexOf(event), key: event?.cache_key,
+      offset: event ? frame-event.start_frame : 0
+    }));
+  } catch { /* Storage may be disabled for local files. */ }
+}
+function restore() {
+  let mark;
+  try { mark = JSON.parse(localStorage.getItem(bookmark)); } catch { /* Fresh preview. */ }
+  const row = passages.find(p=>p.slide_ids[0]===mark?.id);
+  restored = true;
+  if (!row) return follow();
+  if (row.gaps.length) return select(row);
+  const same = row.events.filter(e=>mark.key && e.cache_key===mark.key);
+  const event = same.length===1 ? same[0] : row.events[mark.index];
+  if (!event || !Number.isFinite(mark.offset)) return select(row);
+  const offset = Math.max(0,Math.min(mark.offset,event.end_frame-event.start_frame-1));
+  seek((event.start_frame+offset)/rate);
+}
+show(recorded[0]);
+player.onplaying = () => {
+  running = true;
+  cancelAnimationFrame(animation);
+  tick();
+};
+for (const name of ["pause","waiting","ended"]) {
+  player.addEventListener(name,()=>{
+    running = false;
+    cancelAnimationFrame(animation);
+    follow();
+    remember();
+  });
+}
+for (const name of ["play","seeking"]) player.addEventListener(name,()=>{ gap = null; follow(); });
+for (const name of ["timeupdate","seeked","ratechange"]) player.addEventListener(name,()=>{ follow(); remember(); });
+player.onerror = () => warn("Could not load narration.wav. Keep all three preview files together.");
+window.addEventListener("pagehide",remember);
+if (player.readyState>=1) restore();
+else player.addEventListener("loadedmetadata",restore,{once:true});
+
+if (report.visual) {
+  document.body.classList.add("visual");
+  const stage = byId("stage"), frame = stage.querySelector("iframe");
+  stage.hidden = byId("slide-label").hidden = false;
+  const [, , width, height] = (report.visual.view_box || "").split(/\s+/).map(Number);
+  if (width>0 && height>0) stage.style.aspectRatio = width + "/" + height;
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    if (!doc || !doc.querySelector("svg[data-marpit-svg]")) {
+      warn("Could not access Marp slides. Open the local index.html in a Chromium browser.");
+      return;
+    }
+    playback = MarpPlayback.create(doc,report.visual.slide_ids,report,warn);
+    const activeIds = new Set(report.slide_ids);
+    doc.querySelectorAll("svg[data-marpit-svg]").forEach((slide,i)=>{
+      const id = report.visual.slide_ids[i];
+      if (!activeIds.has(id)) return;
+      for (const image of slide.querySelectorAll("img[src]")) {
+        const failed = () => warn("@" + id + ": missing media " + image.getAttribute("src"));
+        if (image.complete && !image.naturalWidth) failed();
+        image.addEventListener("error",failed);
+      }
+    });
+    syncSlide();
+  };
+  frame.srcdoc = JSON.parse(byId("deck").textContent);
+}
+
+</script>
+</html>

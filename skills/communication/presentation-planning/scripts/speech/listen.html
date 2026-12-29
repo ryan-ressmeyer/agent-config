@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech review · Kokoro</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#192e32;--muted:#526569;--line:#d3dbd6;--accent:#096b60;--wash:#e2f1e9}
+body {margin:0 auto;max-width:1180px;background:#f8f9f5;color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:0 4vw 4rem}
+header,.row {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header {padding:1.4rem 0;border-bottom:1px solid var(--line);margin-bottom:2rem}
+header strong {font-size:1.1rem;letter-spacing:-.02em}
+header strong::before {content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent);margin-right:.55rem}
+small,label,summary,#status,header span {font-size:.87rem;color:var(--muted)}
+main {display:grid;grid-template-columns:minmax(215px,27%) minmax(0,1fr);gap:4vw}
+h1 {font:normal clamp(1.8rem,3.3vw,2.7rem)/1.12 Georgia,serif;letter-spacing:-.025em;margin:0 0 .7rem}
+h2 {font-size:1rem;margin:0}
+h1,button,#warnings,#status {overflow-wrap:anywhere}
+button {font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;padding:.45rem .6rem;border-radius:.4rem}
+button:hover {background:#e9eeea}
+button[aria-pressed=true] {background:var(--ink);color:white}
+:focus-visible {outline:3px solid #b95b26;outline-offset:2px}
+#clips {display:grid;gap:.2rem;margin-top:1rem}
+#clips button {display:grid;grid-template-columns:1.65rem 1fr;line-height:1.38;font-size:.91rem;padding:.65rem .55rem}
+#clips button[aria-pressed=true] {background:var(--wash);color:#02594f;font-weight:600}
+#clips span,time {color:var(--accent);font:normal .82rem/1.65 ui-monospace,monospace}
+#voices {display:flex;flex-wrap:wrap;gap:.4rem}
+#voices button {border:1px solid var(--line);padding:.4rem .85rem;font-size:.92rem}
+.player {border:1px solid var(--line);border-radius:12px;background:#fff;padding:1.05rem;margin:1.4rem 0}
+audio {width:100%;margin:.75rem 0 .25rem}
+label,summary,input {cursor:pointer}
+input {accent-color:var(--accent)}
+a {color:var(--accent);text-underline-offset:3px}
+#transcript {margin:1rem 0}
+#transcript button {display:grid;grid-template-columns:4rem 1fr;width:100%;padding:.55rem .5rem;font:1.1rem/1.5 Georgia,serif}
+#transcript .cue {font:500 .85rem/1.6 system-ui;color:var(--muted)}
+#transcript .current {background:var(--wash)}
+#warnings {color:#88411e;font-size:.9rem}
+details {padding:.9rem 0;border-top:1px solid var(--line);font-size:.92rem}
+@media (max-width:760px) {
+  header {margin-bottom:1rem;padding:.8rem 0} main {display:block}
+  #clips {max-height:8rem;overflow:auto;margin:.4rem 0 1.6rem;border-bottom:1px solid var(--line)}
+  #transcript button {grid-template-columns:3.25rem 1fr;font-size:1rem}
+  .player {padding:.7rem}
+}
+</style>
+<header><strong>Speech review</strong><span id="model"></span></header>
+<main>
+  <nav aria-label="Passages">
+    <div class="row"><h2>Passages</h2><small id="count"></small></div>
+    <div id="clips"></div>
+  </nav>
+  <article>
+    <h1 id="title"></h1>
+    <div id="status" aria-live="polite"></div>
+    <div class="player">
+      <div class="row">
+        <div id="voices" role="group" aria-label="Voice"></div>
+        <label><input type="checkbox" id="reveal"> Show names</label>
+      </div>
+      <audio controls preload="metadata" aria-label="Selected passage"></audio>
+      <div class="row"><small id="metrics"></small><small><a id="save" download>Save WAV</a></small></div>
+    </div>
+    <div class="row"><h2>Transcript</h2>
+      <label><input type="checkbox" id="expanded"> Show pronunciation edits</label>
+    </div>
+    <div id="transcript"></div>
+    <p id="note"></p>
+    <p id="warnings"></p>
+    <details>
+      <summary>Listening guide and measurements</summary>
+      <p>Compare the same phrase in each voice. Click a transcript line to seek.
+      Check every claim, number and sentence ending. Reject a take that changes meaning, drops words or cuts off.</p>
+      <p>For each voice, rate naturalness (25%), fidelity (25%), scientific pronunciation (20%),
+      pacing and emphasis (15%), generation speed (10%) and reliability and resource use (5%).</p>
+      <p id="performance"></p>
+      <p>Audio duration includes explicit pauses. Rendering speed excludes those pauses from the
+      amount of speech generated. A speaker’s rehearsal and the time to deliver a demonstration can differ.</p>
+      <a href="report.json" download>Download timing and source details</a>
+    </details>
+  </article>
+</main>
+<script type="application/json" id="data">{{REPORT}}</script>
+<script>
+"use strict";
+const report = JSON.parse(document.querySelector("#data").textContent);
+const el = id => document.getElementById(id);
+const audio = document.querySelector("audio");
+const clips = report.clips;
+const rate = report.sample_rate;
+let clip = clips[0], voice = 0, take = clip.takes[0];
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+const label = c => c.title || c.selector.slice(1).replaceAll("-", " ");
+function button(parent, text, action) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.addEventListener("click", action);
+  el(parent).append(b);
+  return b;
+}
+function select(parent, index) {
+  Array.from(el(parent).children).forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+}
+function showNames() {
+  Array.from(el("voices").children).forEach((b, i) => {
+    b.textContent = el("reveal").checked ? clip.takes[i].voice : "Voice " + String.fromCharCode(65+i);
+  });
+}
+function eventAt(frame) {
+  return take.events.findIndex(e => e.start_frame <= frame && frame < e.end_frame);
+}
+function highlight() {
+  const active = eventAt(audio.currentTime * rate);
+  Array.from(el("transcript").children).forEach((b,i) => b.classList.toggle("current", i === active));
+}
+function transcript() {
+  el("transcript").replaceChildren();
+  for (const e of take.events) {
+    const seconds = e.start_frame / rate;
+    const cue = {pause:"Pause for " + e.seconds + " s", play:"Play video", advance:"Advance"}[e.kind];
+    const line = button("transcript", cue || (el("expanded").checked ? e.expanded : e.text),
+      () => {audio.currentTime = seconds;});
+    if (cue) line.className = "cue";
+    const t = document.createElement("time");
+    t.textContent = clock(seconds);
+    line.prepend(t);
+  }
+  highlight();
+}
+function load(position = 0, playing = false) {
+  take = clip.takes[voice];
+  select("clips", clips.indexOf(clip));
+  select("voices", voice);
+  el("title").textContent = label(clip);
+  el("status").textContent = clip.words + " source words  ·  " + take.seconds.toFixed(2) +
+    " s of audio  ·  " + (take.seconds - take.speech_seconds).toFixed(2) + " s of explicit pauses";
+  el("metrics").textContent = "Generated in " + take.render_seconds.toFixed(2) + " s";
+  el("note").textContent = clip.note || "";
+  el("warnings").textContent = clip.warnings.join(" · ");
+  el("performance").textContent = take.seconds_per_speech_minute.toFixed(2) + " seconds per minute of speech. " +
+    "Model setup took " + report.setup_seconds.toFixed(2) + " s." +
+    (report.peak_cuda_mib ? " Peak CUDA allocation was " + Math.round(report.peak_cuda_mib) + " MiB." : "") +
+    (take.repeat_seconds ? " Repeat duration was " + take.repeat_seconds.toFixed(3) + " s." : "");
+  el("save").href = take.file;
+  audio.src = take.file;
+  if (position) audio.currentTime = position;
+  if (playing) audio.play().catch(e => {if (e.name !== "AbortError") el("warnings").textContent = e.message;});
+  transcript();
+}
+function changeVoice(index) {
+  if (voice === index) return;
+  const frame = audio.currentTime * rate;
+  const i = eventAt(frame);
+  let position = 0;
+  if (i >= 0) {
+    const a = take.events[i], b = clip.takes[index].events[i];
+    const ratio = (frame - a.start_frame) / (a.end_frame - a.start_frame);
+    position = (b.start_frame + ratio * (b.end_frame - b.start_frame)) / rate;
+  }
+  voice = index;
+  load(position, !audio.paused);
+}
+clips.forEach((c, i) => {
+  const b = button("clips", label(c), () => {clip = c; load();});
+  const number = document.createElement("span");
+  number.textContent = String(i+1).padStart(2, "0");
+  b.prepend(number);
+});
+clip.takes.forEach((_, i) => button("voices", "", () => changeVoice(i)));
+el("count").textContent = clips.length + " clips";
+el("model").textContent = "Kokoro  ·  " + report.speed + "×  ·  " + report.device.toUpperCase();
+el("reveal").onchange = showNames;
+el("expanded").onchange = transcript;
+audio.ontimeupdate = highlight;
+showNames();
+load();
+</script>
+</html>

@@ -22,8 +22,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
-
 
 SLIDE_SEP_RE = re.compile(r"^---\s*$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -36,16 +34,16 @@ ID_DIRECTIVE_RE = re.compile(r"^\s*_id\s*:\s*([A-Za-z0-9][A-Za-z0-9_-]*)\s*$")
 # were treated as directives and surfaced in the speaker notes. Names are Marp's own
 # (case-sensitive), optionally `_`-prefixed for the spot/local form, plus this
 # workflow's own `_id`.
-_MARP_DIRECTIVE_NAMES = (
-    "marp theme style headingDivider paginate header footer class color size "
-    "backgroundColor backgroundImage backgroundPosition backgroundRepeat "
-    "backgroundSize transition math lang"
-).split()
+_MARP_DIRECTIVE_NAMES = [
+    "marp", "theme", "style", "headingDivider", "paginate", "header", "footer", "class",
+    "color", "size", "backgroundColor", "backgroundImage", "backgroundPosition",
+    "backgroundRepeat", "backgroundSize", "transition", "math", "lang",
+]
 MARP_DIRECTIVE_RE = re.compile(
     r"^\s*(?:_id|_?(?:" + "|".join(_MARP_DIRECTIVE_NAMES) + r"))\s*:"
 )
 AUTHOR_COMMENT_RE = re.compile(r"^\s*@(?:\s|$)")
-BLOCK_HEADER_RE = re.compile(r"^##\s+(@.+?)\s*$")
+BLOCK_HEADER_RE = re.compile(r"^##\s+(@.*?)\s*$")
 SELECTOR_RE = re.compile(r"^@([A-Za-z0-9][A-Za-z0-9_-]*)(?:\.\.([A-Za-z0-9][A-Za-z0-9_-]*))?$")
 
 
@@ -73,6 +71,7 @@ class Slide:
     body_lines: list[str]                   # raw lines of the slide as written
     comments: list[Comment]                 # all HTML comments found in the body
     image_alts: list[str] = field(default_factory=list)
+    start_line: int = 1
 
 
 @dataclass
@@ -111,6 +110,7 @@ class ScriptBlock:
     selectors: list[Selector]
     body: str                               # block prose, author-comments stripped
     header_line: int                        # 1-based line in script.md
+    raw_body: str | None = None             # includes metadata and original line breaks
 
 
 @dataclass
@@ -129,6 +129,11 @@ def split_slides(text: str) -> tuple[list[str], list[list[str]]]:
     Front-matter is the first `---`-fenced block iff the file starts with `---`.
     Slides are split on lines matching `^---\\s*$`.
     """
+    front_matter, slides = _split_slides(text)
+    return front_matter, [body for _, body in slides]
+
+
+def _split_slides(text: str) -> tuple[list[str], list[tuple[int, list[str]]]]:
     lines = text.splitlines()
     i = 0
     front_matter: list[str] = []
@@ -144,16 +149,18 @@ def split_slides(text: str) -> tuple[list[str], list[list[str]]]:
             i = 0
 
     # Split on `---` lines, but ignore separators inside an HTML comment.
-    slides: list[list[str]] = []
+    slides: list[tuple[int, list[str]]] = []
     current: list[str] = []
+    start_line = i + 1
     in_comment = False
-    for line in lines[i:]:
+    for lineno, line in enumerate(lines[i:], start=start_line):
         # Track HTML-comment state line-by-line. We assume a comment is opened
         # by the last `<!--` on a line with no matching `-->` after it, and
         # closed when a `-->` appears.
         if not in_comment and SLIDE_SEP_RE.match(line):
-            slides.append(current)
+            slides.append((start_line, current))
             current = []
+            start_line = lineno + 1
             continue
         current.append(line)
         # Update comment state based on this line's content.
@@ -174,13 +181,13 @@ def split_slides(text: str) -> tuple[list[str], list[list[str]]]:
                     break
                 in_comment = False
                 scan = scan[close + 3 :]
-    slides.append(current)
+    slides.append((start_line, current))
 
     # If the body began with `---`, the first slide will be empty; drop it.
-    if slides and not any(s.strip() for s in slides[0]):
+    if slides and not any(s.strip() for s in slides[0][1]):
         slides = slides[1:]
     # Drop a trailing empty slide (file ended with `---\n`).
-    if slides and not any(s.strip() for s in slides[-1]):
+    if slides and not any(s.strip() for s in slides[-1][1]):
         slides = slides[:-1]
 
     return front_matter, slides
@@ -227,11 +234,11 @@ def _extract_image_alts(body: str) -> list[str]:
 def parse_slides(text: str) -> tuple[SlidesDoc, list[str]]:
     """Parse slides.md content. Returns (doc, warnings)."""
     warnings: list[str] = []
-    front_matter, raw_slides = split_slides(text)
+    front_matter, raw_slides = _split_slides(text)
 
     # First pass: title, comments, explicit IDs.
     parsed: list[Slide] = []
-    for idx, raw in enumerate(raw_slides):
+    for idx, (start_line, raw) in enumerate(raw_slides):
         body = "\n".join(raw)
         comments = _scan_comments(body)
 
@@ -267,6 +274,7 @@ def parse_slides(text: str) -> tuple[SlidesDoc, list[str]]:
                 body_lines=raw,
                 comments=comments,
                 image_alts=_extract_image_alts(body),
+                start_line=start_line,
             )
         )
 
@@ -367,8 +375,9 @@ def parse_script(text: str) -> tuple[ScriptDoc, list[str]]:
 
     doc_blocks: list[ScriptBlock] = []
     for header_line, selectors, body in blocks:
-        body_text = _strip_author_comments("\n".join(body)).strip("\n")
-        doc_blocks.append(ScriptBlock(selectors=selectors, body=body_text, header_line=header_line))
+        raw_body = "\n".join(body)
+        body_text = _strip_author_comments(raw_body).strip("\n")
+        doc_blocks.append(ScriptBlock(selectors, body_text, header_line, raw_body))
 
     return ScriptDoc(blocks=doc_blocks), warnings
 
@@ -406,11 +415,16 @@ def route(
 
     Errors are raised; warnings are returned for uncovered slides.
     """
-    warnings: list[str] = []
-    mapping: dict[str, str] = {}
-    coverage_block: dict[str, int] = {}  # slide_id -> header_line that first covered it
+    blocks, warnings = route_blocks(slides, script)
+    return {slide_id: block.body for slide_id, block in blocks.items()}, warnings
 
-    valid_ids = {s.id for s in slides.slides}
+
+def route_blocks(
+    slides: SlidesDoc, script: ScriptDoc
+) -> tuple[dict[str, ScriptBlock], list[str]]:
+    """Expand and validate selectors while preserving the identity of each script block."""
+    warnings: list[str] = []
+    mapping: dict[str, ScriptBlock] = {}
 
     for block in script.blocks:
         # expand selectors
@@ -425,15 +439,12 @@ def route(
 
         # detect duplicates
         for sid in covered:
-            if sid in coverage_block:
+            if sid in mapping:
                 raise ValueError(
                     f"slide {sid!r} covered by multiple blocks "
-                    f"(lines {coverage_block[sid]} and {block.header_line})"
+                    f"(lines {mapping[sid].header_line} and {block.header_line})"
                 )
-            if sid not in valid_ids:
-                raise ValueError(f"unknown slide id {sid!r}")
-            coverage_block[sid] = block.header_line
-            mapping[sid] = block.body
+            mapping[sid] = block
 
     for s in slides.slides:
         if s.id not in mapping:

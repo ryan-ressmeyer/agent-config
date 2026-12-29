@@ -28,12 +28,13 @@ Spoken prose for this slide.
 
 Use `## @first..last` for one continuous passage across an inclusive range in slide order. A single block may also use comma-separated selectors such as `## @intro, @first..last`. Each selected slide receives the same block as its presenter notes. Use `<!-- @ ... -->` for author-only comments, with a space after the `@`. Plain HTML comments inside a script block are copied into the surrounding presenter-note comment and can break it.
 
-Write `(→)` or `(advance)` at a reveal, `(play)` at a video trigger and, when the duration is known, `(pause 8s)` for an eight-second silence. The compiler preserves these presenter cues as text. They do not trigger playback or advance slides automatically.
+Use `@(->)` for a reveal, `@(play)` to start a controlled video, `@(pause 8s)` for eight seconds of silence and `@(wait for video)` to wait for the remainder of a finite clip. Ordinary parentheticals, including `(play)`, are spoken. The compiler preserves cues in presenter notes. Timing interprets them without controlling live playback.
 
 ## Inline notes and compilation
 
 - With a missing `script.md` or zero parsed selector blocks, `compile.py` passes through `slides.md` as read. Existing inline speaker notes and HTML comments stay in the compiled Markdown.
 - A single valid script block switches the entire compiled deck to routed notes. The compiler preserves recognized single-line Marp directives, consumes `_id` metadata, and strips other slide comments. Author-only comments are removed silently. Other stripped comments generate a warning if they have at least three words. Uncovered slides receive empty notes and a warning even when they still have inline notes in the source.
+- For incremental migration, the updated compiler accepts `uv run tools/compile.py --mixed-notes -o review.md`. Complete script blocks take precedence. Uncovered slides keep their existing inline notes. If an unfinished block conflicts with inline notes, the compiler keeps the inline notes and reports the conflict. Inspect the whole affected range. Use `./build.sh --mixed-notes` and `uv run tools/timing.py --mixed-notes` together. Older copied tools may lack these options. Check their help first and keep local edits inline until the deck's build supports the mode. Once all notes have migrated, verify the default build before dropping the flag.
 - On a legacy deck that still uses inline notes, draft one passage as verbatim prose in its slide comment and keep the other inline notes. For an intentional migration, copy the notes to selector blocks, check coverage against every slide and its prior notes, and inspect the compiled output before removing the original comments.
 
 After changing slide order, IDs, or ranges, preview the formatter output. It validates selectors, shows the blocks in slide order, and inserts `TODO:` blocks for gaps.
@@ -63,6 +64,8 @@ A presentation directory normally contains:
 Render through the project driver so Marp receives the compiled Markdown with routed notes. The driver writes Markdown, PDF, and HTML with the selected basename, replacing existing files at those paths. Use a separate basename for an exploratory render. To inspect a large source deck, start with `uv run tools/slide_summary.py slides.md`.
 
 ## Reviewing the talk
+
+Run `uv run tools/timing.py` from the deck directory. An optional selector such as `@first..last` narrows the scope, and `--json` exposes spoken events and diagnostics. On older decks run `uv run "$HOME/.agents/skills/presentation-planning/assets/tools/timing.py"` in place of the local command. Use `--legacy-cues` for historic bare directions. For reporting details and optional section budgets see the [timing guide](../presentation-planning/references/timing.md).
 
 Regenerate an asset after changing its renderer. After slide, script or asset edits, build and inspect the affected output. Check presenter notes in the compiled Markdown or HTML when script coverage changes.
 

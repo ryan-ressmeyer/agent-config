@@ -199,10 +199,10 @@ Duplicate a slide and add one visual element at a time. Give each duplicate a un
 ```markdown
 ## @time-course-line..time-course-interval
 
-First look at the line. It shows the mean at each time relative to the saccade. (→) The shading now shows the uncertainty around that mean.
+First look at the line. It shows the mean at each time relative to the saccade. @(->) The shading now shows the uncertainty around that mean.
 ```
 
-The compiler attaches the same text to both slides. This is one spoken passage with a reveal cue.
+The compiler attaches the same text to both slides. This is one spoken passage with a reveal cue. The timing command also recognizes `@(advance)` and `@(→)`. Use `--legacy-cues` when timing an older script that used bare `(advance)` or `(→)`. Keep ordinary parentheticals as written in new scripts.
 
 ### CSS fragments and animated figures
 
@@ -234,13 +234,15 @@ For videos that should *play under speaker control* (not start automatically the
        style="width: 80%; max-height: 468px; display: block; margin: 0 auto;"></video>
 ```
 
-In `script.md`, `(play)` marks the keypress within the spoken passage.
+In `script.md`, `@(play)` marks the keypress within the spoken passage.
 
 ```markdown
 ## @free-viewing-eye
 
-Watch the eye as the animal explores the scene. (play) It settles briefly, then jumps to a new location.
+Watch the eye as the animal explores the scene. @(play) It settles briefly, then jumps to a new location.
 ```
+
+Use `@(pause 2s)` for two seconds of silent observation. If a finite movie should finish before the next sentence, place `@(wait for video)` there. The timing tool counts only the part left after simultaneous speech and pauses. A looping movie needs an explicit observation interval.
 
 Required attributes on the `<video>` tag:
 

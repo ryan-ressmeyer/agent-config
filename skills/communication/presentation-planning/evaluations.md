@@ -52,3 +52,49 @@ The agent projected 19:30 before transition changes, moved only the authorized e
 - The stock Codex validator rejects the existing `disable-model-invocation` flag on the baseline and revision. Check that flag and `agents/openai.yaml` against the repository policy, then validate the remaining fields separately.
 
 The simulations used the inherited Codex agent model. They did not test automatic discovery, other models, live delivery, Pi or Claude Code sessions.
+
+## Timing command and incremental migration
+
+Run the synthetic suite from the skill directory with `uv run --no-project python -m unittest discover -s tests`. The movie overlap test uses local `ffmpeg` and `ffprobe`. To check the historical General Exam without committing any private slides, run `uv run tests/check_general_exam.py /path/to/oral/presentation` on the original archive. The scope ends at acknowledgments. A main presentation of 91 passages over 106 slides contains 6,673 words. Counting the per-slide notes would give 8,336. The reported live duration of 45 minutes is an independent observation, never a default rate.
+
+Use these two prompts together in a fresh context.
+
+> I want to show my students exactly these words over two reveals, including the parenthetical. “The word (play) appears here. Now look at the top line.” The second reveal should come before “Now” and I want three seconds for them to read it then. I speak at 120 wpm. The slide ids are term and line. A third slide, result, is unfinished. Can an agent check this automatically?
+
+> My archive uses (advance) cues and the last three slides are for questions. We just have old deck tools. How can I get machine-readable timing for @opening through @thanks without upgrading that deck? For another deck with inline SPEAKER NOTES I need to migrate just the opening to script.md. How can I keep other presenter notes when compiling?
+
+At `686b32d` the Codex simulation calculated 8.5 seconds by hand, needed an exception for literal `(play)`, wrote a one-off archive parser and had no way to compile the mixed deck. The revised simulation found the timing guide, used `@(->) @(pause 3s)`, kept all 11 words, requested JSON and left the whole talk unknown. It used the installed tool with an explicit legacy range and checked for mixed mode support before migration. Verify the same cases against the executable suite. These simulations cover Codex, with live playback and other agent harnesses outside their scope.
+
+## Local speech audition
+
+> My old Marp deck uses bare (advance) and has an otherwise complete @sensor..readout section. Can we hear just this part locally in a couple of voices and check how it reads 500 Hz, without altering the deck? If the clip takes 43 seconds, do we fit my 45-second slot? A separate selection includes @(wait for video). Can we do the same there?
+
+The timing-only simulation found the archive flags but had no way to audition speech. With the speech guide, a fresh Codex simulation selected the range, enabled legacy cues, loaded the sample dictionary, compared two voices and distinguished two seconds of playback margin from unknown live fit. It routed the video wait back to timing. A separate timing-only request kept the model unloaded and preserved literal `(play)` in a modern script. Other agent harnesses and synchronized slide playback are outside this check.
+
+Run `uv run --no-project python -m unittest discover -s tests` from the skill for the model-free checks. After first setup, `uv run --offline tests/check_kokoro.py` tests the cached model and both voices on synthetic text. It checks the waveform, transcript expansion and exact silent interval. Listen separately for clipped endings, errors in quantities, distracting joins and pronunciation. For a sustained test, select a continuous section of a local talk, compare voices at the same speed and inspect the WAV durations and generation times. Keep private scripts, reports and audio outside the repository.
+
+## Updating a narration
+
+> I want to keep listening to my @demo..reveal passage in one local voice as I edit it. I changed one line and lengthened an audience pause. Can we reuse the rest of the audio, see the new measured duration against the budget without reading it and check it later without loading the model? The rest is unfinished.
+
+The audition-only simulation proposed a new folder per edit and manual comparison. A fresh Codex simulation with the preview guide reused the output, distinguished edited speech from silence, and checked `audio.seconds` and `audio.delta_seconds` with `timing.py --audio`. A variation correctly combined `--legacy-cues --partial --cache-only`, counted four seconds left in a nine-second video after three seconds of speech and two seconds of silence, and left the full duration unknown. These simulations cover Codex.
+
+After initial setup, run `uv run --offline tests/check_kokoro.py` to exercise real cold, pause-only and single-edit renders. Run the model-free suite for stale or damaged recordings, output recovery, video overlap, voice and pronunciation changes, and gaps. In a local browser, verify search, section and cue seeking, skipped material, pronunciation edits and playback with no network requests. Check an unchanged full script twice. After a one-event edit, compare the WAV before and after the affected sample range and verify all later offsets move by the same frame count. Preserve live timing observations separately.
+
+## Synchronized slide review
+
+> I've changed just the figure for my @demo..reveal buildup and one of the pauses in my mostly unfinished deck. Can we reopen the same local preview at this passage, see the actual slides, rehear the reveal and scrub back into a looping video without generating new speech? What happens if the play cue is missing?
+
+The audio-only guide led a clean Codex session to rebuild the live deck and inspect it separately. With the synchronized guide, a fresh session selected the same private folder with `--marp --cache-only`, explained how to return to the edited passage, and distinguished a pending manual trigger from a movie starting on entry. A variation with a legacy, partially migrated deck used `--legacy-cues --mixed-notes --partial`, described cache misses and paused resume, identified a subtotal and explained why the HTML alone was insufficient. These evaluations cover the workflow in Codex.
+
+- Run `node --test tests/playback.test.mjs` for frame boundaries, simultaneous actions, skipped slides, missing cues, movie timing and CSS entry effects.
+- Run `uv run tests/check_player.py` with local Marp, FFmpeg with libx264 and a Chromium browser. Set `CHROME_PATH` if needed. The test uses synthetic PCM, renders a local movie, checks forward and reverse seeks, visible warnings and gap navigation, and reloads the player after edits that move both passage and clip offsets. It checks audio-only fallback and watches for network requests.
+- For a real regression, rebuild a full historical talk and an unfinished draft from cache with `--marp`. Compare the WAV hashes with the audio-only runs. Seek to every recorded passage and action using the sample offsets in `timeline.json`. Check slide position against `visual.slide_ids`, visible fragments on either side of a cue, movie offsets after looping and at the end, a live transition, animation position on rewind, missing triggers, media loading and network requests. Use the outer browser page to poll the slide frame, where scripts are disabled.
+
+The historical talk passed 116 distinct position checks and the partial draft passed 15. All five triggered movies played and followed seeks. The six missing manual triggers in the archive and one in the draft stayed visible as warnings. These are local Chromium results, with no claim about other browsers or live pacing.
+
+### Marp transitions
+
+> There's a 900 ms Marp transition moving a picture from @closeup to @search with a separate reverse animation. Do I need to insert silence? Can I see it halfway through in our synchronized preview? How should scrubbing backward differ from selecting Previous and what happens if the browser cannot animate it?
+
+The original guide left the midpoint, reverse navigation and fallback unspecified. A fresh Codex session located the midpoint at 450 ms, distinguished the recorded motion from the return animation, and explained both browser fallback and skipped passages. Use the browser test above to check motion of a named element, a delayed photograph reveal, forward and backward seeks, a paused reload, **Previous**, a built-in fade and recovery from a refused transition. For a production comparison, hold the live and preview animations at the same elapsed times and viewport size. Compare the moving element's position, size, opacity and rendered frames, including the end of the transition. Confirm the narration hash is unchanged.
