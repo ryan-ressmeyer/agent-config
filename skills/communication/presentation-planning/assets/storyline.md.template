@@ -1,68 +1,48 @@
-# Storyline — [Talk Title]
+# Storyline — [Talk title]
 
-## ABT core statement
-> AND [shared context the audience already accepts], BUT [the conflict / gap / problem that makes this interesting], THEREFORE [what the speaker did or concluded].
+## Core argument
 
-## Arc
+> [Shared context] AND [why it matters] BUT [what is unresolved] THEREFORE [what the speaker did or concluded].
 
-### Hook (~[M] min)
-- [Opening claim / question that the audience already cares about, or can be made to care about in 60 seconds]
-- [Any prerequisite earned here: <concept> → <forward-motion framing>]
-- Beat closes on: [one-sentence setup for the conflict]
+## Narrative arc
 
-### Conflict (~[M] min)
-- [What the field's current answer is, and why it is insufficient]
-- [Any prerequisite earned here]
-- Beat closes on: [one-sentence setup for the Question Pivot]
+### Hook
 
-### Question Pivot (~30 s, one slide)
+[Open with a question or experience that matters to the audience.]
 
-<!-- For first-person research talks (job talk, defense, seminar, lab meeting,
-     conference talk): the explicit moment the speaker stops summarizing the
-     field and names the question they went after. Skip only for pure
-     tutorial/review/meta talks. See storyline-guide.md "The Question Pivot". -->
+### Conflict
 
-- The question (verbatim, as it will appear on the slide): [single declarative question, in audience-earned vocabulary]
-- Spoken delivery: ["I asked: ___. I did it using ___." — one sentence each, the second optional if the technique is non-trivial enough to warrant the next slide instead]
-- Slide form: [question-as-heading; optional small inset of the approach if the technique compresses to one image]
-- Beat closes on: [one-sentence setup for Dive 1 — typically "to answer this, we needed to ___"]
+[Show what is difficult or missing and why the audience should care.]
 
-### Resolution — dives
+### Research question
 
-<!-- The Resolution decomposes into one or more dives. A dive = sub-question → evidence → result → bridge. Let the argument decide the count; do not add dives to fill a quota or collapse real pivots to avoid one. -->
+[For first-person research, state the question the speaker pursued in words the audience now understands. Omit for a review or tutorial without its own research question.]
 
-#### Dive 1: [sub-question]
-- Prerequisites earned here: [...]
-- Key evidence: [one-line description of the figure]
-- Result: [one sentence]
-- Bridge: [one sentence to the next dive, or to the Meaning beat if this is the last]
+### Resolution
 
-<!-- Add further dives only if the core message actually splits here. -->
+#### [Sub-question]
 
-#### Dive 2 (optional): [sub-question]
-- Prerequisites earned here: [...]
-- Key evidence: [one-line description of the figure]
-- Result: [one sentence]
-- Bridge: [one sentence]
+- **Source** — [Prior script and slide IDs, figure, manuscript section or analysis.]
+- **Explanation** — [How the audience will learn to read the evidence. Keep the sequence of comparisons, controls and reveals that establish the result.]
+- **Result** — [What the evidence justifies and the essential qualification.]
+- **Bridge** — [Why this matters, and what it leads to.]
 
-### Meaning (~[M] min)
-- [World-after-message claim 1 — what changes if this is true]
-- [World-after-message claim 2]
-- [Open question / next direction that sharpens, not dilutes, the core message]
-- Restate ABT.
+[Repeat for each further sub-question the argument requires.]
 
-## Stepping stones — prerequisite earning plan
+### Meaning
 
-| Prerequisite (from frame.md Build list) | Earned where | How it's framed as forward motion |
-|-----------------------------------------|--------------|------------------------------------|
-| [concept] | Hook | [sentence the speaker will say when the concept enters] |
-| [concept] | Dive 2 | [sentence] |
-| [...] | | |
+[Return to the main question. What can the audience now understand or do?]
 
-## Order check
-- [ ] Question-first opening (not "the goal of this project was…")
-- [ ] First result appears before the midpoint
-- [ ] Dives ordered by logical dependency, not chronology
-- [ ] Closes on implications of the core message, not "Future Directions"
-- [ ] Every Build-list prerequisite has a home in the stepping-stones table
-- [ ] No dive contains two sub-questions or two results (split if so)
+## Prerequisites
+
+| Concept to build | Where it enters | What it lets the audience understand next |
+|---|---|---|
+| [concept] | [passage] | [connection] |
+
+## Timing and editorial decisions
+
+[Give agreed section budgets as targets. Keep them distinct from estimates, timed runs and missing material.]
+
+- **Protect** — [Explanations and evidence the argument depends on.]
+- **Options for review** — [If needed, a whole passage, possible time saving and its basis, and what listeners would miss.]
+- **Held for questions** — [Only material agreed for backup.]

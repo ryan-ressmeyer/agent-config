@@ -1,8 +1,12 @@
-# Stage 2: Storyline — Narrative Craft Guide
+# Developing the Storyline
 
-Stage 2 produces `storyline.md`. It is the talk's skeleton — the order in which ideas arrive, the shape of the argument, and the places where prerequisite knowledge is earned along the way. No slides yet. Bullets, not prose.
+Use `storyline.md` to track the argument and where listeners learn each prerequisite. A short outline makes the order easy to review. Keep links to source passages, figures and scripts so drafting a section starts from the evidence behind the outline.
 
----
+- [ABT core statement](#the-abt-core-statement)
+- [Narrative arc](#the-arc) and [data dives](#the-data-dives)
+- [Prerequisites](#stepping-stones--earning-the-prerequisites)
+- [Order check](#order-check-anti-chronology)
+- [Budgets and possible cuts](#budgets-and-possible-cuts)
 
 ## The ABT core statement
 
@@ -26,7 +30,7 @@ Same statement with a SO in the Setup, which can read more naturally when the "w
 The Pivot is where the attention is. If removing the BUT leaves a sensible sentence ("Bird egg shapes vary widely, and this is driven by adaptation; we analyzed eggs"), the talk has no conflict and will not hold the audience.
 
 A well-formed ABT should:
-- Be utterable in ~30 seconds.
+- Be easy to say aloud as a single thought.
 - Have exactly one Pivot (one BUT / one turn).
 - Have a Setup that does *both* jobs: establish shared context *and* make the stakes legible. A Setup that only states the *what* without the *why it matters* is the most common ABT failure — the audience accepts the context but doesn't yet care about it, so the Pivot lands on no one.
 - Restate the Frame's core message — but with the shared context, the stakes, and the conflict made explicit.
@@ -35,23 +39,21 @@ A well-formed ABT should:
 
 ## The arc
 
-A scientific talk is structured as a hero's journey where the **question** is the hero (Alon). Not the speaker, not the lab, not the method — the question.
+Use the research question to organize the evidence (Alon). The following beats describe what the audience needs to understand. They can take very different amounts of time.
 
-### Five-beat arc (works for 20–40 minute talks)
-
-| Beat | Content | Time share (rough) |
-|------|---------|---------------------|
-| 1. Hook | The fundamental question the audience already cares about (or can be made to care about in 60 seconds). Phrased as a problem, not a topic. | 10–15% |
-| 2. Conflict | Why the question is hard. What's wrong with the field's current answer. What tool or idea has been missing. | 10–15% |
-| 3. Question Pivot | One slide, ~30 s. The speaker explicitly names *the* question they went after and (optionally) the approach in one breath. The structural cue that the talk has moved from summarizing the field to presenting the speaker's own contribution. | 2–5% |
-| 4. Resolution | The speaker's work, told as a sequence of "data dives" that together answer the core question. | 55–70% |
-| 5. Meaning | What the world looks like now that the core message is true. Implications, open questions, a final restatement of the ABT. | 10–15% |
+| Beat | What it accomplishes |
+|------|----------------------|
+| Hook | Give the audience a problem they can recognize or experience. |
+| Conflict | Show what the existing explanation or method cannot yet do. |
+| Question Pivot | Tell the audience which question the speaker pursued. |
+| Resolution | Let the audience follow the evidence that answers the question. |
+| Meaning | Return to the opening problem and explain what the answer changes. |
 
 ### The Question Pivot
 
 For any first-person research talk — job talk, defense, departmental seminar, lab meeting, conference talk — the audience needs an audible, visible moment where the speaker stops summarizing what the field knows and starts telling them what *they* did. Without this beat, the talk slides from "the field's current answer is incomplete" directly into method and evidence, and the audience never gets the cue that the contribution has begun. The work then diffuses across many slides instead of landing as a single planted landmark — particularly costly when the speaker is being evaluated (job talks, defenses, fellowship interviews).
 
-The Pivot is structurally tiny — typically one slide, ~30 seconds — but rhetorically load-bearing. Treat it as a first-class beat, not a transition.
+Give the question a slide of its own between the conflict and the first piece of evidence. Let the spoken setup determine how long it takes.
 
 **Form:**
 
@@ -71,28 +73,15 @@ The Pivot is structurally tiny — typically one slide, ~30 seconds — but rhet
 
 ### The data dives
 
-The Resolution decomposes into one or more **data dives**. A dive is a mini-argument with the same shape as the talk overall: it opens with a sub-question, shows one piece of evidence, lands a one-sentence result, and bridges to whatever comes next.
+A data dive follows a sub-question through the evidence to its answer. Use one or several passages depending on what the audience needs to see. A simple result might need one comparison. A claim about a measurement method might need an apparatus diagram, a worked example, a control, a population result and a limitation.
 
-Each dive:
+- Open with the part of the central question that this evidence addresses.
+- Identify the actual source material. When adapting a talk, find the earlier script, figures and sequence of reveals together. When adapting a manuscript, locate the corresponding methods, captions and controls.
+- Reconstruct the explanation. How was the observation made? What is held constant? How does the listener read the axes? Which comparison changes the interpretation? Keep the parts needed to answer those questions.
+- State the result in a sentence the listener could repeat. This sentence summarizes the reasoning the audience has just seen. It cannot replace the walkthrough.
+- Bridge to the next question or the final meaning.
 
-- Opens with a **sub-question** that is visibly a piece of the main question.
-- Shows **one piece of evidence** (one key figure worth of data).
-- Lands a **one-sentence result**.
-- Closes with a **bridge** that sets up the next dive (or the Meaning beat, if it is the last).
-
-**How many dives?** Let the *argument* decide, not a quota.
-
-- A talk can be a single dive if the core message rests on one body of evidence that is best built up in layers (e.g., a methods-heavy talk whose entire weight is one centerpiece figure).
-- A talk can have two dives if the core message decomposes into exactly two separable claims, with a fast pivot between them.
-- A talk often has three or four dives when the core message has multiple distinguishable sub-claims (result → mechanism → control, or observation → manipulation → generalization).
-
-What *actually* constrains the count:
-
-- If a single dive takes longer than ~8–10 minutes to tell, the audience will need a recovery point inside it — subdivide.
-- If the talk has more than ~5 dives, the audience will lose the through-line — this usually means the core message is too broad (revisit the Frame) or adjacent dives should be merged.
-- If two "dives" collapse into the same result, they are one dive. If one "dive" has two results, it is two.
-
-The 3–5 range is typical for 20–40 minute talks. It is a frequency observation, not a target.
+Organize dives by what they establish. Split a dive when the next result answers a new question. A series of reveals or several checks of the same interpretation can belong together. In a long argument, add a point where listeners can rejoin.
 
 ### Between-dive recovery
 
@@ -143,7 +132,7 @@ The lab-notebook order ("we did X, then Y failed, so we pivoted to Z, which gave
 ### Checklist
 
 - Does the talk open with a **question the audience cares about**, or with "the goal of this project was…"?
-- Does the first result appear before the midpoint, or buried in the back half?
+- How soon can the audience see the first piece of evidence? Check the timing when the passage is drafted.
 - Are the data dives ordered by **logical dependency** (each builds on the previous claim), or by **chronological order** (the order they were produced in the lab)?
 - Does the talk end with **the implication of the core message**, or with "Future Directions"?
 
@@ -151,68 +140,20 @@ If any answer is wrong, the order needs rework. Kenny's framing: a speech is a f
 
 ---
 
-## What storyline.md looks like
+## Budgets and possible cuts
 
-```markdown
-# Storyline — [Talk Title]
+Record only budgets that help the user compare priorities. Keep the source of each number visible. Mark any limits the user set, any estimates based on actual words, and any measured rehearsal times separately. An unfinished section can still have a target.
 
-## ABT core statement
-> AND [context], BUT [conflict], THEREFORE [resolution].
-
-## Arc
-
-### Hook (~3 min)
-- [Opening claim / question]
-- [Any prerequisite earned here: <concept> → <forward-motion framing>]
-- Beat closes on: [one-sentence setup for the conflict]
-
-### Conflict (~3 min)
-- [What the field's current answer is, and why it is insufficient]
-- [Any prerequisite earned here]
-- Beat closes on: [one-sentence setup for the resolution]
-
-### Resolution — dives
-
-#### Dive 1: [sub-question]
-- Prerequisites earned here: [...]
-- Key evidence: [one-line description of the figure]
-- Result: [one sentence]
-- Bridge: [one sentence to next dive, or to the Meaning beat]
-
-#### Dive 2 (if the argument has a second piece): [sub-question]
-- [...same structure...]
-
-#### Additional dives as the argument decomposes — no fixed count.
-
-### Meaning (~3 min)
-- [World-after-message claim 1]
-- [World-after-message claim 2]
-- Restate ABT.
-
-## Stepping stones — prerequisite earning plan
-| Prerequisite | Earned where | How it's framed as forward motion |
-|--------------|--------------|------------------------------------|
-| [concept] | Hook | [sentence] |
-| [concept] | Dive 2 | [sentence] |
-| [...] | | |
-
-## Order check
-- Question-first opening? [y/n]
-- First result before midpoint? [y/n]
-- Dives in logical (not chronological) order? [y/n]
-- Closes on implications, not "future directions"? [y/n]
-```
-
----
+If a section runs long, identify what must remain for its conclusion to be justified. For instance, a second example might be optional, while the control that rules out a competing explanation is essential. List the shorter alternative and its cost for review. Keep the complete version available until the choice is settled.
 
 ## Signals the Storyline is not done
 
 - ABT has more than one BUT, or no BUT.
 - Any prerequisite from the Frame's Build list has no home in the stepping-stones table.
-- A dive is actually two dives (two sub-questions, two results).
+- A conclusion appears without the comparison or control needed to justify it.
 - Dives are ordered chronologically.
 - The Meaning beat is "Future Directions" with no restatement of the core message.
 - For a first-person research talk: there is no Question Pivot beat. The Conflict ends, and the next thing on the page is a method or a result. The audience never gets the "I went after this" cue.
 - The Question Pivot is phrased as a topic ("The retinogeniculate synapse"), not a question ("How does LGN implement perisaccadic gating?").
 
-Until all of these are clear, stay in Stage 2.
+Bring unresolved choices to the user. Try a passage or a figure to clarify them when useful.

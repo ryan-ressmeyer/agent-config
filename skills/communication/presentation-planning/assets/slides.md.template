@@ -5,117 +5,42 @@ paginate: true
 math: katex
 ---
 
-<!-- Locked-in visual style: Flexoki palette + Inter variable font, bundled under
-     ./themes. Swap to `theme: flexoki-light` in the frontmatter for a light deck.
-     Requires ./themes and ./.marprc.yml — copied from the skill's assets. -->
-
-<!-- The spoken frame lives inline on each slide as a SPEAKER NOTES /
-     TRANSITION IN / TRANSITION OUT comment block throughout Stages 3 and 4.
-     At Stage 5, after visuals have settled, the verbatim script is written
-     in script.md as ## @<slide-id> blocks, and the inline blocks are
-     deleted from this file. A slide id is auto-derived from the slugified
-     first heading; to override (when titles repeat across build slides),
-     add a real HTML comment directive near the heading of the form
-       _id: my-slug
-     inside <!- - ... - -> (delimiters spaced here so this outer comment
-     doesn't terminate early; in your slides.md use the standard
-     <!-- _id: my-slug --> form). -->
-
+<!-- _id: title -->
 <!-- _class: title -->
 
-# [Talk Title]
+# [Talk title]
 
 ## [Speaker name, affiliation, occasion]
 
 ---
 
-<!-- ============================================================
-     STAGE 3 SLIDE (structure + spoken frame, no figure yet)
-     Use this shape until the whole storyline has been walked through.
-     Titles: short directive clauses, 3–8 words, one line on the slide.
-     FIGURE: comments describe what the figure should show; replaced
-     with image tags in Stage 4. The inline SPEAKER NOTES / TRANSITION
-     IN / TRANSITION OUT comment block IS the canonical spoken frame
-     during Stages 3 and 4. It migrates into script.md at Stage 5.
-     ============================================================ -->
+<!-- _id: question -->
 
-## [Short directive title]
-
-<!-- FIGURE: what this figure should show, axes, panels, annotations, what
-     the audience should notice first — pulled from the relevant storyline beat. -->
-
-<!--
-SPEAKER NOTES
-- [specific number / pacing cue / skeptic pre-empt]
-- [one more bullet]
-
-TRANSITION IN: [one sentence the speaker says before this slide appears]
-TRANSITION OUT: [one sentence the speaker says while moving to the next slide]
--->
+## [What question did you ask?]
 
 ---
 
-<!-- ============================================================
-     QUESTION PIVOT SLIDE
-     One slide between the Conflict beat and the first data dive,
-     for any first-person research talk. The speaker stops summarizing
-     the field and explicitly names the question they went after.
-     The heading is the question, verbatim. Optional small inset
-     depicting the approach allows the spoken beat to be two
-     sentences: "I asked X. I did it using Y."
-     Skip only for pure tutorial/review/meta talks.
-     ============================================================ -->
+<!-- _id: first-evidence -->
 
-## [The question, verbatim — phrased as a question, not a topic]
+## [Short title for the first result]
 
-<!-- FIGURE (optional): compact inset of the approach/technique. Subordinate
-     to the question visually. Omit if the technique needs its own slide(s)
-     to earn — better to leave the pivot clean than to crowd it. -->
+<!-- @ FIGURE: Describe the visual or add a figure from the available evidence. Mark what the audience should see first. -->
 
 ---
 
-<!-- ============================================================
-     STAGE 4 SLIDE (figure placeholder added; inline scaffolding kept)
-     ============================================================ -->
-
-## [Short directive title]
-
-![width:700px](assets/TODO-descriptive-name.png)
-
-<!-- FIGURE: same description as Stage 3 — kept so the user knows what to produce. -->
-
-<!--
-SPEAKER NOTES
-- [updated as flow changes against the real visual]
-
-TRANSITION IN: [...]
-TRANSITION OUT: [...]
--->
-
----
-
-<!-- For progressive reveals: duplicate the slide with incrementing figure
-     filenames (TODO-foo-panel1.png, TODO-foo-panel2.png) or mark intended
-     CSS-fragment build points with `<!-- BUILD: ... -->` comments.
-     Each build slide is a real slide; at Stage 5 reference all of them as
-     a range in script.md (e.g. `## @foo-build-1..foo-build-3`) so a single
-     block covers the whole sequence. -->
-
----
+<!-- _id: summary -->
 
 ## Summary
 
-- [One-sentence recap of each dive's result — one bullet per dive]
-- **[Restate ABT core statement]**
+- [Result the audience should remember]
+- [What it means for the question]
 
 ---
 
+<!-- _id: acknowledgments -->
+
 ## Acknowledgments
 
-[To be filled in — collaborators, funding, advisors.]
+[Collaborators, funding, advisors]
 
-<!-- Loads the video controller for data-play-from-start / data-play-then-advance
-     attributes. Passes through to the compiled HTML via `options.html: true` in
-     .marprc.yml; inert during PDF render. Keep marp-video-controls.js in this
-     directory (copied from the skill's assets/). -->
 <script src="./marp-video-controls.js"></script>

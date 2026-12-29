@@ -4,21 +4,16 @@
 # ///
 """Compile slides.md + script.md into the final Marp .md (with speaker notes).
 
-Behaviour:
-- Pre-Stage-5 mode (script.md is missing or contains no `## @<selector>` blocks):
-  slides.md is passed through verbatim. Inline HTML comments — including
-  SPEAKER NOTES / TRANSITION IN / TRANSITION OUT scaffolding — are preserved,
-  because they are the canonical spoken frame during Stages 3 and 4. Marp
-  renders HTML comments as presenter notes, so the deck is delivery-usable.
-- Stage 5+ mode (script.md has blocks): the script becomes the source of truth.
+- With no script blocks, slides.md passes through verbatim, including
+  inline SPEAKER NOTES and TRANSITION IN / TRANSITION OUT comments.
+- With any `## @<selector>` block, script.md supplies notes for the whole deck.
   - Front-matter is preserved verbatim.
   - Each slide is emitted with its original body, then HTML comments are filtered:
       * Marp directives (`<!-- _foo: ... -->`) are kept where they appeared.
       * `<!-- _id: ... -->` directives are consumed (their content is metadata).
       * `<!-- @ ... -->` author comments are silently stripped.
-      * Any other HTML comment is stripped; if it had non-trivial content, a warning
-        is emitted because it likely contained Stage-3/4 inline scaffolding that
-        script.md is now superseding.
+      * Any other HTML comment is stripped. A warning identifies non-trivial
+        comments that may have contained inline notes.
   - A single speaker-note HTML comment block is appended to each slide, containing
     the prose from the script.md block whose selector covers that slide.
   - Slides not covered by any script block get an empty notes block and a warning.
@@ -51,7 +46,7 @@ def strip_slide_comments(body: str, slide_id: str) -> tuple[str, list[str]]:
 
     This bites any deck whose layout comments sit INSIDE the HTML scaffolding,
     between e.g. `    </div>` and `    <div ...>` with no blank line on either
-    side. It only appears at Stage 5, when script.md turns stripping on, so it
+    side. It only appears when a routed script turns stripping on, so it
     presents as figures breaking rather than as a compiler bug. Deleting the
     whole line is the only edit that preserves the HTML block.
     """
@@ -135,15 +130,14 @@ def main(argv: list[str] | None = None) -> int:
     slides_doc, sw = parse_slides(slides_text)
     script_doc, scw = parse_script(script_text)
 
-    # Pre-Stage-5 mode: no script blocks → pass slides through verbatim so that
-    # inline SPEAKER NOTES / TRANSITION scaffolding survives as Marp presenter notes.
+    # Without routed script blocks, preserve all inline notes.
     if not script_doc.blocks:
         for w in sw + scw:
             print(f"warning: {w}", file=sys.stderr)
         args.output.write_text(slides_text)
         print(
             f"wrote {args.output} ({len(slides_doc.slides)} slides, "
-            f"pre-Stage-5 passthrough — no script.md blocks)",
+            f"inline notes preserved — no script.md blocks)",
             file=sys.stderr,
         )
         return 0

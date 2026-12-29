@@ -48,11 +48,11 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 ---
 
-## 6. Minimum essential data, with progressive reveal
+## 6. Progressive reveal and visual focus
 
 **Principle.** Tufte's data-ink ratio — every pixel should carry information. McConnell's "if you won't explain the axis, delete the axis." Never paste a published figure and say "look at this part." The published figure was optimized for a reader with infinite time; the talk figure must be optimized for a glance. Complex figures should be built up piece by piece, revealing only the part currently being discussed.
 
-**Test.** For every element on every slide — axis, label, curve, legend entry, panel — can the speaker name a sentence they will say about it? If not, delete the element or defer it with a build.
+**Test.** For every element on every slide — axis, label, curve, legend entry, panel — can the speaker name a sentence they will say about it? When a necessary element lacks an explanation, add one or reveal it later. Simplify visual clutter without dropping evidence.
 
 ---
 
@@ -71,11 +71,10 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 ## Numerical rules of thumb
 
-Not principles, but operational defaults from the source literature:
+Use these presentation suggestions in context. Timing comes from the actual passage and speaker.
 
 | Rule | Source | Notes |
 |------|--------|-------|
-| 100 words per minute spoken | Kenny Ch. 6 | Slower than conversation. Slower still at the opening and closing. |
 | 18–36 pt font, sans-serif | Kenny Ch. 7; Naegle | 14 pt acceptable for citations only. |
 | ≤ 2 lines of text per block | McConnell | If longer, paraphrase. |
 | No red–green pairings | McConnell; accessibility convention | ~8% of men are red-green colorblind. |

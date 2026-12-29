@@ -1,27 +1,24 @@
 ---
 name: marp-presentation-reference
-description: Use when a task needs facts or usage guidance about Ryan's Marp presentation format, including slides.md, script.md, slide identifiers, speaker-note routing, figures, videos, progressive reveals, themes, build tools, rendering, or editing an existing deck.
+description: Use when a task needs facts or usage guidance about Ryan's Marp presentation format, including slides.md, script.md, slide identifiers, speaker-note routing, figures, videos, progressive reveals, themes, build tools, rendering, or editing and timing an existing deck.
 ---
 
 # Marp Presentation Reference
 
-Ryan's presentation format separates slide content from the spoken script and compiles both into a rendered Marp deck. Use this reference for authoring, editing, repairing, or rendering an existing presentation. Suggest the user run `/presentation-planning` when the task is to develop a talk collaboratively from framing through storyline and slides.
+Ryan's presentation format compiles slide content and spoken notes into a Marp deck. Use this reference when drafting, editing, or rendering a presentation. Suggest `/presentation-planning` when the user wants to develop the talk's framing and storyline collaboratively.
 
-Read [marp-conventions.md](marp-conventions.md) for detailed slide, figure, video, visual-style, and spoken-prose conventions.
+Read [marp-conventions.md](marp-conventions.md) for slide and figure layout, progressive reveals, video controls, themes, spoken prose, and render troubleshooting.
 
-## Canonical artifacts
+## Authoring files
 
-- `slides.md` contains slide content, Marp directives, stable slide identifiers, and visual references.
-- During early construction, inline `SPEAKER NOTES` and `TRANSITION IN/OUT` comments are the spoken-frame source.
-- Once `script.md` exists, it is the canonical spoken script. Inline scaffolding should then be removed from `slides.md`.
-- `script.md` routes prose with `## @<selector>` blocks. A selector may identify one slide, an inclusive range, or comma-separated selections.
-- The generated output deck is not an authoring source. Edit `slides.md` or `script.md`, then rebuild.
+- `slides.md` holds slide content, Marp directives, stable slide IDs, and visual references.
+- New decks have a `script.md` from the first draft. Write spoken prose in `## @<selector>` blocks. `TODO:` placeholders identify passages that still need words.
+- Draft individual passages, visuals, or reveals in any order. A visual can be a description, a supplied asset, or a figure rendered from supplied data using the relevant source and renderer. Open questions and asset gaps can stay visible in the draft.
+- Make changes in the authoring files, then rebuild the generated deck.
 
-## Slide identifiers and script routing
+## Slide IDs and selectors
 
-A slide receives an identifier from its first heading. Use `<!-- _id: explicit-slug -->` when titles repeat, when an automatic slug is awkward, or when a stable external selector is needed.
-
-A script block has the form:
+A slide's first heading supplies its default ID. Repeated automatic IDs receive numeric suffixes in document order. Use a unique explicit ID such as `<!-- _id: explicit-slug -->` for new slides so script links survive title or order changes.
 
 ```markdown
 ## @slide-id
@@ -29,72 +26,50 @@ A script block has the form:
 Spoken prose for this slide.
 ```
 
-Continuous build sequences can share one block through an inclusive selector such as `## @first..last`. `(→)` and `(play)` are presenter cues preserved in the script but ignored by the compiler.
+Use `## @first..last` for one continuous passage across an inclusive range in slide order. A single block may also use comma-separated selectors such as `## @intro, @first..last`. Each selected slide receives the same block as its presenter notes. Use `<!-- @ ... -->` for author-only comments, with a space after the `@`. Plain HTML comments inside a script block are copied into the surrounding presenter-note comment and can break it.
 
-After structural slide changes, validate and normalize script coverage:
+Write `(→)` or `(advance)` at a reveal, `(play)` at a video trigger and, when the duration is known, `(pause 8s)` for an eight-second silence. The compiler preserves these presenter cues as text. They do not trigger playback or advance slides automatically.
+
+## Inline notes and compilation
+
+- With a missing `script.md` or zero parsed selector blocks, `compile.py` passes through `slides.md` as read. Existing inline speaker notes and HTML comments stay in the compiled Markdown.
+- A single valid script block switches the entire compiled deck to routed notes. The compiler preserves recognized single-line Marp directives, consumes `_id` metadata, and strips other slide comments. Author-only comments are removed silently. Other stripped comments generate a warning if they have at least three words. Uncovered slides receive empty notes and a warning even when they still have inline notes in the source.
+- On a legacy deck that still uses inline notes, draft one passage as verbatim prose in its slide comment and keep the other inline notes. For an intentional migration, copy the notes to selector blocks, check coverage against every slide and its prior notes, and inspect the compiled output before removing the original comments.
+
+After changing slide order, IDs, or ranges, preview the formatter output. It validates selectors, shows the blocks in slide order, and inserts `TODO:` blocks for gaps.
 
 ```bash
 uv run tools/script_format.py --dry-run
-uv run tools/script_format.py
 ```
 
-`--init` creates a new script scaffold from current slide identifiers.
+Check which slides each range now spans and confirm that every intended passage is still covered. Unknown IDs, backward ranges, and overlapping selections are errors. Running the formatter without `--dry-run` rewrites `script.md`, including dropping the preamble and author-only comments. `--init` builds a fresh TODO scaffold from slide IDs and refuses a nonempty script. `--init --force` can replace existing script prose. Use a separate output path when testing the compiler, which writes to its given `--output` path.
 
 ## Build system
 
 A presentation directory normally contains:
 
-- `build.sh` — compile and render driver;
-- `tools/compile.py` — combines slides and script;
-- `tools/slide_summary.py` — low-token slide index;
-- `tools/script_format.py` — selector validation and ordering;
-- `.marprc.yml` — Marp configuration;
-- `themes/` — Flexoki themes and bundled Inter fonts;
-- `marp-video-controls.js` — controlled video playback.
-
-Render through the project driver:
+- `build.sh` to compile and render PDF and HTML.
+- `tools/compile.py` to combine slides and routed notes.
+- `tools/slide_summary.py` for a concise slide index with IDs, titles, and image or video hints.
+- `tools/script_format.py` to validate and reorder script selectors.
+- `.marprc.yml` and `themes/` for Flexoki themes and bundled Inter fonts.
+- `marp-video-controls.js` for controlled video playback.
 
 ```bash
 ./build.sh
 ./build.sh -o alternate-name
 ```
 
-Do not render `slides.md` directly with Marp after `script.md` exists; doing so omits the compiled speaker notes. Run `tools/slide_summary.py slides.md` before reading a large existing deck when a concise structural overview is sufficient.
+Render through the project driver so Marp receives the compiled Markdown with routed notes. The driver writes Markdown, PDF, and HTML with the selected basename, replacing existing files at those paths. Use a separate basename for an exploratory render. To inspect a large source deck, start with `uv run tools/slide_summary.py slides.md`.
 
-## Visual identity
+## Reviewing the talk
 
-The house style is Flexoki with bundled Inter variable fonts:
+Regenerate an asset after changing its renderer. After slide, script or asset edits, build and inspect the affected output. Check presenter notes in the compiled Markdown or HTML when script coverage changes.
 
-- `flexoki-dark` is the default for projected talks and photographic or fluorescence imagery.
-- `flexoki-light` is available for bright rooms and print-oriented output.
+Never infer runtime or recommend cuts from slide count. Count each spoken passage once across its reveals, even if the compiler repeats its notes. Use the speaker's known rate to estimate speech time and add only pauses and video time that extend delivery. With no rate, give word counts and known waits. Keep budgets, estimates and measured rehearsal times distinct. Identify gaps and leave the full duration unknown while passages are missing.
 
-Keep `.marprc.yml` configured with local-file access so Chromium can load bundled fonts. Reuse palette variables instead of creating a per-talk theme. Presentation-specific semantic colors may map new names to existing theme variables.
-
-## Figures
-
-- One argumentative unit and one primary visual per slide.
-- Preserve image aspect ratio. Prefer one constrained dimension or `max-width` plus `max-height` with automatic width/height.
-- Do not use `vh` or `vw`; Marp uses a fixed slide canvas that is scaled into the browser viewport.
-- Keep axis units and figure typography consistent across the deck.
-- Match a generated figure's native dimensions to its intended slide-width fraction so text renders consistently.
-- Put presentation-local figures and videos in the deck's `assets/` directory.
-
-The detailed sizing rules and matplotlib/SVG conventions are in `marp-conventions.md`.
-
-## Progressive reveals and video
-
-Prefer duplicated slides for the simplest reliable progressive reveal. `BUILD:` comments can mark future fragment behavior. Pre-rendered animations are appropriate when the visual itself changes continuously.
-
-For controlled videos, use the shipped controller and the documented `data-play-from-start` or `data-play-then-advance` attributes. Video playback is available in HTML; PDF output shows a static frame.
-
-## Spoken prose
-
-`script.md` is speech, not manuscript prose. Use short breathable sentences, explicit visual walkthroughs, and enough repetition for an audience that cannot reread. When asked to slow down, add sentences and explanatory beats rather than packing more qualifications into existing clauses.
-
-## Verification after edits
-
-When an edit changes a figure-generating script, regenerate the asset. When it changes slide structure, validate script selectors. When it changes slides, script, or embedded assets, run `./build.sh` and inspect the relevant rendered output. A source diff alone does not verify a presentation edit.
+Preserve the original explanation, evidence and controls when adapting a passage. Present substantive cuts or moves to backup with the expected saving, if known, and the cost to the argument. Leave the choice to the speaker unless already delegated.
 
 ## Resource ownership
 
-New-deck templates, themes, build tools, and other executable resources remain owned by the `presentation-planning` workflow under its `assets/` directory. A deck created by that workflow carries its own copies, so later editing relies on the deck-local resources rather than the installed skill.
+New-deck templates, themes, and build tools live in the `presentation-planning` workflow's `assets/` directory. A deck carries its own copies, so use its local tools when editing and rendering it.

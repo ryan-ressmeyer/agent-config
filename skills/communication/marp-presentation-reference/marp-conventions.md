@@ -1,24 +1,22 @@
-# Stages 3–5: Slide Authoring in Marp
+# Slide Authoring in Marp
 
-> **Where the spoken frame lives.** During slide construction (Stages 3 and 4), the spoken frame lives **inline on each slide** as a `<!-- SPEAKER NOTES … TRANSITION IN/OUT -->` comment block. This is the canonical source during construction — keeping the spoken frame visible next to the slide it belongs to is the whole point. At Stage 5, after visuals have settled, the verbatim script is written in `script.md` as `## @<selector>` blocks and the inline scaffolding is deleted. From Stage 5 onward, `script.md` is the source of truth and `tools/compile.py` strips any leftover inline blocks with a warning. See the **Build system** section in `SKILL.md`.
-
-Stage 3 produces a no-image `slides.md` skeleton: titles, `FIGURE:` description comments, inline scaffolding notes. Stage 4 layers visuals — image tags pointing into the deck's `assets/` directory, progressive reveals, polish — while continuing to revise slide order, titles, and inline notes as visuals reveal what works. Stage 5 writes `script.md` once the deck is visually settled.
-
-The skeleton-first sequencing exists because the talk is a spoken performance. Drafting figures before titles and a spoken frame lets the visuals colonize the iteration: the user tweaks the picture instead of the argument. Once a skeleton exists, visuals and flow co-iterate productively in Stage 4 — the structure is no longer hostage to whichever figure was drawn first.
-
----
+- [Per-slide unit](#per-slide-unit)
+- [The title](#the-title)
+- [The visual](#the-visual)
+- [The spoken frame](#the-spoken-frame)
+- [Marp basics and themes](#marp-basics)
+- [Slide template](#slide-template)
+- [Progressive reveals](#progressive-reveals-builds)
+- [Animated figures and video controls](#animated-figures-videos)
+- [Figure files](#figure-directory-convention) and [legibility](#figure-legibility--matching-render-to-display)
+- [Writing spoken prose](#writing-spoken-prose)
+- [Rendering the deck](#rendering-the-deck)
 
 ## Per-slide unit
 
-Every slide is one unit of argument, with three parts:
+A slide develops one unit of argument. Give it a short title, a visual when the claim calls for evidence or an explanation, and a spoken passage that supplies context and guides attention. A spoken passage can run across several reveals. Keep sources, controls, and qualifications that affect how the audience should interpret the evidence.
 
-1. **Title** — a short directive clause stating what the slide is about.
-2. **Evidence** — one visual that proves the claim. In Stage 3 this is a `FIGURE:` description comment; in Stage 4 it becomes a placeholder image tag pointing into `assets/`.
-3. **Spoken frame** — what the speaker says on approach and on departure, plus the moment-of-delivery notes they need. Lives inline as `<!-- SPEAKER NOTES / TRANSITION IN / TRANSITION OUT -->` comment blocks during Stages 3–4; migrates into `script.md` blocks at Stage 5.
-
-If any of the three is missing, the slide isn't done. If the evidence supports two distinct claims, the slide is two slides.
-
----
+Draft and revise the title, figure, reveals, and spoken passage in any order. An exploratory figure or a few lines of speech can help work out how to make the argument. The question pivot in a first-person research talk states the research question directly. A compact visual can orient the audience to the approach.
 
 ## The title
 
@@ -55,55 +53,15 @@ For a deliberate rhetorical landing slide (often the hook or the closing claim),
 
 ## The visual
 
-**One image per slide, chosen to prove exactly the claim named in the title.**
+Choose a primary visual that supports the slide's claim. Reuse supplied assets or generate figures with the supplied data and relevant source and renderer. Keep the figure source and existing controls available during revision. If inputs are missing, describe the visual in an author comment and name what is needed. Specify the data, axes, panels, annotations, and what the audience should notice first.
 
-### Stage 3: figure description only
+### Visual rules
 
-In the first pass, every slide has a `FIGURE:` HTML comment instead of an image tag:
-
-```markdown
----
-
-## Perisaccadic RF anisotropy
-
-<!--
-FIGURE: scatter of along-axis vs. orthogonal RF extent for all 347 units.
-Unity line dashed. Marginal histograms on both axes. Color by animal.
-Audience should notice in ~2 s that most points lie above the unity line.
--->
-
-<!--
-SPEAKER NOTES
-- [notes]
-
-TRANSITION IN: [...]
-TRANSITION OUT: [...]
--->
-```
-
-This keeps the user's attention on the argument. No image work happens until Stage 4.
-
-### Stage 4: placeholder image tag
-
-In the second pass, replace the `FIGURE:` description with a placeholder tag pointing into the deck's `assets/` directory, keeping the description directly below it so the user knows what to produce:
-
-```markdown
-![width:700px](assets/TODO-rf-anisotropy-scatter.png)
-
-<!--
-FIGURE: scatter of along-axis vs. orthogonal RF extent for all 347 units.
-Unity line dashed. Marginal histograms on both axes. Color by animal.
-Audience should notice in ~2 s that most points lie above the unity line.
--->
-```
-
-### Visual rules (both passes)
-
-- **If you will not explain it, delete it.** Every axis, label, and legend entry must correspond to something the speaker will say.
-- **Never paste a published figure untouched.** Crop, relabel, recolor. The published figure was optimized for a reader with infinite time; the talk figure is optimized for a 60-second glance.
+- Give the audience spoken guidance for each axis, panel, or legend entry that they need to interpret.
+- Adapt a published figure to the talk by cropping, relabeling, or recoloring it while preserving attribution and the information needed to interpret the evidence.
 - **Build up complex figures** via progressive reveals (see below).
 - **No red-green pairs. No 3D chart effects. No gridlines unless they carry meaning.**
-- **Never invent figure content.** Every figure in `slides.md` is a placeholder the user fills in.
+- Mark missing data or assets in the draft. Keep figure content grounded in the evidence supplied.
 - **Figures are centered by default.** The locked-in themes ship `section p:has(img) { text-align: center; }`, so a standalone image (or a row of side-by-side images on one line) centers without per-slide CSS. Do not add manual centering; do not left-align figures unless a slide deliberately needs it.
 - **Never stretch images.** Aspect ratio must be preserved. On `<img>` tags, do not combine `width: X%` with `max-height: Ypx` — when the natural height at that width exceeds the max, the browser clamps height while leaving width fixed and the image is squished. Use `max-width` + `max-height` (with `width: auto; height: auto`) so both bounds preserve intrinsic aspect ratio. Canonical sizing for an inline image:
 
@@ -118,42 +76,9 @@ Audience should notice in ~2 s that most points lie above the unity line.
 
 ## The spoken frame
 
-Lives entirely in HTML comments on the slide. Marp renders HTML comments as presenter notes in presenter mode.
+Draft what the speaker will say in `script.md` from the first authoring pass. A passage can start as a full spoken draft, a few sentences, or a `TODO:` that names the missing explanation. The speaker can set up a slide before revealing it, guide attention once it appears, and bridge to the next idea as they move on. Keep those transitions in the spoken prose. Retain delivery cues such as where to pause, a number to check, or when to mention a control.
 
-### Structure
-
-```markdown
-<!--
-SPEAKER NOTES
-- Specific numbers: n = 347 units across 3 monkeys.
-- Pause after the title. Let the scatter land.
-- If asked "is this just retinal motion?" forward-reference the passive-replay control.
-
-TRANSITION IN: So under passive fixation, the RFs look classical. What happens when the monkey is freely viewing?
-TRANSITION OUT: The anisotropy is clear in the population. Is it present in single units, trial by trial?
--->
-```
-
-### Transition in
-
-One sentence the speaker says **before** revealing this slide. A question or setup that the current slide answers — the bridge from the previous slide.
-
-### Transition out
-
-One sentence the speaker says **while moving to** the next slide. Both lands this slide's claim and sets up the next.
-
-**Transitions are spoken, not read.** They never appear on the slide surface. Putting them on the slide duplicates what the speaker says and violates the "slide is not a teleprompter" rule.
-
-### Speaker notes
-
-2–4 bullets of *what the speaker needs in the moment but wouldn't want to say by rote*:
-
-- Specific numbers that are easy to misremember.
-- Pre-empts for the skeptic question the speaker expects here.
-- Pacing cues ("pause after 'is not a passive relay'").
-- Phrasing for a hard-to-explain concept.
-
-Notes are **not** a script. They are what the speaker glances at while speaking.
+For legacy decks that use inline notes, see [inline notes and compilation](SKILL.md#inline-notes-and-compilation) before adding a routed script block.
 
 ---
 
@@ -181,12 +106,7 @@ math: katex
 
 ### Locked-in visual style
 
-The skill ships `assets/themes/flexoki-dark.css`, `assets/themes/flexoki-light.css`, bundled Inter woff2 files, and a `marprc.yml.template`. These are **not** authoring decisions — they are copied verbatim into every new presentation at the start of Stage 3:
-
-```
-cp -r <skill>/assets/themes  <presentation>/themes
-cp    <skill>/assets/marprc.yml.template  <presentation>/.marprc.yml
-```
+The new-deck setup in `presentation-planning` supplies both Flexoki themes, the Inter woff2 files and the Marp configuration.
 
 The presentation then has:
 
@@ -198,11 +118,12 @@ The presentation then has:
 │   └── fonts/
 │       ├── InterVariable.woff2
 │       └── InterVariable-Italic.woff2
+├── fonts -> themes/fonts
 ├── .marprc.yml          # registers themes/, enables allowLocalFiles
 └── slides.md            # frontmatter picks flexoki-dark or flexoki-light
 ```
 
-**Critical:** `.marprc.yml` must set `allowLocalFiles: true`. Without it, Chromium blocks the local woff2 URL during rendering and the deck falls back to a system sans-serif silently.
+Keep `allowLocalFiles: true` in `.marprc.yml`. Marp embeds the theme CSS in the output document, so `./fonts/` must resolve beside the deck. The starter links it to `themes/fonts`.
 
 ### Picking a theme
 
@@ -227,112 +148,98 @@ Use sparingly. Apply classes only where the slide's content actually requires it
 
 ## Slide template
 
+In `slides.md`, give the slide a stable ID and a title. A figure description can stay alongside the finished asset when it helps identify the source or record a design decision.
+
 ```markdown
 ---
 
-## [Short directive title — 3–8 words]
+<!-- _id: result -->
 
-![width:700px](assets/TODO-descriptive-name.png)   <!-- Stage 4 onward -->
+## [Short title for the result]
 
-<!--
-FIGURE: [what this figure should contain, axes, annotations, what the audience looks at first]
-
-SPEAKER NOTES
-- [specific number / pacing cue / skeptic pre-empt]
-- [...]
-
-TRANSITION IN: [one sentence spoken before this slide]
-TRANSITION OUT: [one sentence spoken moving to the next slide]
--->
+<!-- @ FIGURE: Describe the visual, the source evidence, and what to look at first. -->
 ```
 
-In Stage 3 the `![width:...](...)` line is omitted; only the `FIGURE:` comment appears. The inline `SPEAKER NOTES` / `TRANSITION IN/OUT` block is the canonical spoken frame throughout Stages 3–4. In Stage 4 the image tag is added above the FIGURE comment. At Stage 5 the inline `SPEAKER NOTES` / `TRANSITION` block is removed from the slide and rewritten as a `## @<selector>` block in `script.md`.
+The corresponding `script.md` block can hold speech or a placeholder.
+
+```markdown
+## @result
+
+TODO: Explain what the comparison tests and what the control tells us.
+```
 
 ---
 
-## Progressive reveals (builds) — Stage 4
+## Progressive reveals (builds)
 
-Marp's support for progressive reveals is weaker than Keynote/PowerPoint, but three patterns work.
+### One reveal per slide
 
-### Pattern A — one-reveal-per-slide (simplest, always works)
-
-Duplicate the slide, adding one element at a time.
+Duplicate a slide and add one visual element at a time. Give each duplicate a unique ID that stays stable through title changes. Use one inclusive script range when the same spoken passage spans the reveals.
 
 ```markdown
 ---
+
+<!-- _id: time-course-line -->
 
 ## Anisotropy time course
 
-![width:700px](assets/TODO-anisotropy-timecourse-panel1.png)
-
-<!-- BUILD: panel 1 — raw time course only -->
+<img src="assets/anisotropy-timecourse-line.svg" alt="Mean anisotropy around a saccade"
+     style="width: 60%; height: auto;">
 
 ---
+
+<!-- _id: time-course-interval -->
 
 ## Anisotropy time course
 
-![width:700px](assets/TODO-anisotropy-timecourse-panel2.png)
-
-<!-- BUILD: panel 2 — add shaded 95% CI -->
+<img src="assets/anisotropy-timecourse-interval.svg" alt="The same trace with a shaded confidence interval"
+     style="width: 60%; height: auto;">
 ```
-
-### Pattern B — CSS fragments
 
 ```markdown
-![width:700px](assets/TODO-anisotropy-timecourse.png)
+## @time-course-line..time-course-interval
 
-<!-- BUILD: reveal panel 2 (shaded CI) on advance -->
-<!-- BUILD: reveal annotation arrows on next advance -->
+First look at the line. It shows the mean at each time relative to the saccade. (→) The shading now shows the uncertainty around that mean.
 ```
 
-`BUILD:` comments are informational markers at Stage 4; they become real fragments when the theme is wired for it or when the user swaps to Pattern A.
+The compiler attaches the same text to both slides. This is one spoken passage with a reveal cue.
 
-### Pattern C — pre-rendered animated figure
+### CSS fragments and animated figures
 
-```markdown
-![width:700px](assets/TODO-eye-trace-animation.mp4)
-```
-
-Flag Pattern C to the user so they know they need to pre-render.
-
-### Which to use
-
-- Default to Pattern A.
-- Mark Pattern B sites with `BUILD:` comments for later CSS-driven builds.
-- Flag Pattern C figures to the user.
+A `<!-- @ BUILD: Reveal the confidence interval on advance. -->` comment records a planned reveal. It takes CSS and deck wiring to turn that plan into a working fragment. Use separate slides when the deck has no fragment behavior. If the figure needs continuous motion, render a video and use the playback controls below.
 
 ---
 
-## Animated figures (videos) — Stage 4
+## Animated figures (videos)
 
-For videos that should *play under speaker control* (not start automatically the moment the slide appears), the deck ships a small JS controller — `marp-video-controls.js` — copied alongside `themes/` and `.marprc.yml` at Stage 3. The slides template loads it via a `<script src="./marp-video-controls.js"></script>` tag at the bottom of `slides.md`, which passes through to the rendered HTML thanks to `options.html: true` in `.marprc.yml` and the `--html` flag in `build.sh`. It enables two HTML attributes on `<video>` tags:
+For videos that should *play under speaker control* (not start automatically the moment the slide appears), the deck ships a small JS controller — `marp-video-controls.js` — copied alongside `themes/` and `.marprc.yml` when starting the deck. The slides template loads it via a `<script src="./marp-video-controls.js"></script>` tag at the bottom of `slides.md`, which passes through to the rendered HTML thanks to `options.html: true` in `.marprc.yml` and the `--html` flag in `build.sh`. It enables two HTML attributes on `<video>` tags:
 
 | Attribute | Behavior |
 |-----------|----------|
 | `data-play-from-start` | Autoplay from frame 0 each time the slide becomes active. Pause + rewind when the slide goes inactive. Use when the speaker wants the video already running on arrival. |
 | `data-play-then-advance` | Show frame 0 on entry. The next advance keypress on this slide *plays the video* (and is consumed — does not advance). The press after that advances normally. Going back resets the played flag. Use when the speaker wants to land on a still frame, deliver a setup line, then trigger playback at a deliberate moment. |
 
-**Prefer `data-play-then-advance`** for any video the speaker introduces verbally. It collapses what would otherwise be two duplicate slides (one paused, one autoplay) into one slide. The previous duplicate-slide pattern is now a code smell — replace it.
+**Prefer `data-play-then-advance`** for any video the speaker introduces verbally. It collapses what would otherwise be two duplicate slides (one paused, one autoplay) into one slide.
 
 ### Markup
 
 ```markdown
 ---
 
-## The eye jumps ~3 times a second
+<!-- _id: free-viewing-eye -->
+
+## Eye movements in free viewing
 
 <video src="assets/free-viewing-eye.webm" data-play-then-advance loop muted playsinline
        style="width: 80%; max-height: 468px; display: block; margin: 0 auto;"></video>
+```
 
-<!--
-SPEAKER NOTES
-- Land on the still frame and deliver the transition-in line.
-- Press advance once to start the video — let it run silently for ~3 s.
-- ...
+In `script.md`, `(play)` marks the keypress within the spoken passage.
 
-TRANSITION IN: "..."
-TRANSITION OUT: "..."
--->
+```markdown
+## @free-viewing-eye
+
+Watch the eye as the animal explores the scene. (play) It settles briefly, then jumps to a new location.
 ```
 
 Required attributes on the `<video>` tag:
@@ -362,7 +269,7 @@ If the deck overrides the canvas size via `theme` CSS (`@page { size: ... }` or 
 
 ### Build wiring
 
-The deck root must contain three files (all copied at Stage 3 from the skill's `assets/`):
+The `presentation-planning` starter includes the following resources.
 
 ```
 <presentation>/
@@ -385,7 +292,7 @@ The deck root must contain three files (all copied at Stage 3 from the skill's `
 
 ## Figure directory convention
 
-Create an `assets/` subdirectory next to `slides.md` and place all figure and video files there. `tools/slide_summary.py` lists every `TODO-*` filename across the deck — enough of a checklist that no separate `README.md` is required. (The skill's own `assets/` directory — where these templates live — is unrelated; only the deck-local `assets/` matters at render time.)
+Place figure and video files in the deck's `assets/` directory next to `slides.md`. Use `uv run tools/slide_summary.py slides.md` to see slide IDs, titles, image alt text, and video filenames.
 
 ---
 
@@ -408,38 +315,16 @@ Declared font sizes in a matplotlib figure only land at their nominal size on th
 
 ---
 
-## Per-slide self-check (Stages 3–4)
+## Slide review
 
-Before declaring a slide done:
+- Check that the title fits on one line and the slide develops a beat in the talk.
+- Check that the draft identifies the intended evidence. On a slide with a rendered figure, verify that the spoken passage guides the audience through the axes, panels, and controls it needs to interpret the result.
+- Check that the spoken passage sounds natural and sets up reveals or transitions where they occur.
+- After adding, moving, or removing slides, verify which IDs each script block covers. Check compiled notes for gaps and unexpected omissions.
 
-- [ ] Title is a short directive clause, one line on the rendered slide.
-- [ ] One claim per slide (no "and" joining two distinct takeaways).
-- [ ] Visual described precisely enough that the user can tell whether their existing figure fits or a new one is needed.
-- [ ] Every axis/label/panel on the visual has a sentence the speaker will say about it. Otherwise, the element is cut or the slide is built progressively.
-- [ ] Inline `TRANSITION IN:` and `TRANSITION OUT:` are one sentence each.
-- [ ] Inline `SPEAKER NOTES` contain at least one of: a specific number, a skeptic pre-empt, or a pacing cue.
-- [ ] The slide is a step in the Storyline arc — trace it back to a beat or dive.
+## Writing spoken prose
 
-### Stage 4 only
-
-- [ ] Every `FIGURE:` comment now has a `![](assets/TODO-*.png)` tag above it.
-- [ ] Progressive-reveal points are marked (duplicated slides or `BUILD:` comments).
-- [ ] Summary and acknowledgments slides present.
-- [ ] Figure script's `figsize` matches the slide-width fraction the image is displayed at (see "Figure legibility"). Image style is `width: <pct>%; height: auto` — no `max-height` clamp on a figure also sized by width.
-- [ ] `uv run tools/slide_summary.py slides.md` lists every `TODO-*` filename without surprises.
-
-### Stage 5 only
-
-- [ ] Every slide id is covered by a `## @<selector>` block in `script.md`.
-- [ ] Inline `SPEAKER NOTES` / `TRANSITION IN/OUT` blocks have been removed from `slides.md`.
-- [ ] `./build.sh` runs clean (no warnings about stripped inline comments).
-- [ ] The prose reads like speech, not like writing. See "Writing spoken prose" below.
-
----
-
-## Writing spoken prose (Stage 5)
-
-`script.md` is what the speaker says out loud while standing in front of a slide. It is **not** written prose dressed up with `(→)` markers. The rhythms that work on a page often fail at a podium, and vice versa.
+`script.md` is what the speaker says aloud. The rhythms that work on a page often fail at a podium.
 
 ### Spoken prose is longer and more expanded than written prose
 
@@ -449,7 +334,7 @@ When the slide has a figure, walk through what is on it explicitly: name the pan
 
 A good heuristic: if a `script.md` block could be lifted unchanged into a methods paragraph, it is probably too compressed for speech.
 
-### Em dashes and colons read; they don't speak
+### Punctuation for speech
 
 Em dashes and colons work in written prose because the reader's eye absorbs the structural break visually. Spoken aloud, both collapse into the same pause, and stacking them makes delivery choppy and breathless. A paragraph with three em dashes and two colons reads cleanly on the page and trips the speaker on every clause.
 
@@ -465,32 +350,24 @@ In `script.md`, prefer commas, periods, and clause-restructured sentences. An em
 
 Same content, but the dashes and colons have been replaced with periods, commas, and a restructured "since" clause. The speaker can breathe.
 
-### When the user asks for "more detail" or "go slower," expand, don't compress
+### When the user asks for more detail or a slower delivery
 
 A common failure mode: when asked to slow down or add detail, an LLM adds qualifying adjectives and parenthetical clauses, which is *more written-prose density*, not more spoken pacing. The right move is to **add sentences** — explicit walkthroughs of what is on the slide, restatement of the claim in plain words, an extra beat between setup and payoff. Length comes from more clauses spoken slowly, not from more information per clause.
 
 ---
 
-## Slide-count sanity check
-
-Rough rule: **60–90 seconds per slide** for a technical talk, including transitions and pauses. A 30-minute talk is therefore ~20–30 slides, not 50.
-
-If the deck is producing more slides than the time budget allows, the talk either has too many dives or individual dives are over-built. Revisit Storyline and prune.
-
----
-
 ## Rendering the deck
 
-The deck should be renderable at any point during Stages 3–5 — rendering is the fastest way to catch title overflow, figure sizing, and layout bugs. Render whenever it helps verify the work; don't wait until a stage is "done."
+Render any draft to check title overflow, figure sizing, layout, and speaker notes. Use a separate output basename for a render you want to compare with an existing one.
 
-```
-./build.sh           # compile slides.md + script.md, render PDF + HTML
+```bash
+./build.sh           # compile the source, render PDF and HTML
 ./build.sh -o name   # override the output basename
 ```
 
-`build.sh` invokes `tools/compile.py` to splice `script.md` into `slides.md` (a no-op if `script.md` does not yet exist or is empty — which is the normal state during Stages 3–4), then runs marp-cli for HTML and PDF. **Do not** call `npx @marp-team/marp-cli slides.md --pdf` directly: at Stage 5 onward that renders the raw, unspliced `slides.md` and the deck ships with no speaker notes. marp-cli auto-discovers `.marprc.yml`, so theme registration and `allowLocalFiles` are picked up automatically.
+`build.sh` runs the compiler and passes its output to Marp for HTML and PDF. Rendering the raw `slides.md` directly omits routed notes. Marp CLI discovers `.marprc.yml` for theme registration and local-file access.
 
-### A build that hangs is stdin, not a slow render
+### A build waiting on standard input
 
 Every marp-cli invocation needs `--no-stdin`. marp-cli treats a non-TTY stdin as a markdown input source and waits for EOF before converting:
 
@@ -503,18 +380,4 @@ From an interactive terminal stdin is a TTY, so marp skips it and the bug never 
 
 Recognise it by `ls -l /proc/<pid>/fd/0` pointing at a `socket:` or `pipe:` instead of `/dev/null`. It **cannot** be fixed in `.marprc.yml`; `stdin: false` there is ignored. `build.sh` passes the flag already — add it to any ad-hoc marp-cli call too, e.g. when rendering a few slides to PNG for a layout check.
 
-**When to render:**
-- After writing an initial batch of Stage 3 slides, to confirm titles don't wrap and inline scaffolding comments aren't leaking onto the slide face.
-- After Stage 4 figure placeholders are added, to confirm sizing directives work.
-- After Stage 5 migration, to confirm `script.md` is the source and no inline-comment warnings appear.
-- Any time the user reports something looks wrong — render, open the PDF, and verify directly rather than guessing.
-
----
-
-## Post-Stage-5 rehearsal suggestion
-
-After Stage 5, close with a **suggestion** (not a requirement):
-
-> The skeleton is ready. The next productive step is to rehearse the talk aloud once, with the deck visible, speaking the transitions from the notes rather than reading them. Time it. Note any slide where you stumbled, any transition that felt forced, any moment where you wanted a slide you don't have. Capture the notes in `rehearsal-notes.md` and bring them back to iterate.
-
-Do not block progress on rehearsal — the user will decide when they're ready.
+Render the affected slides after editing their content, asset sizing, or reveal order. Inspect the compiled notes after routing changes and the PDF or HTML when checking layout. Use HTML to check video playback and the intended keypress.

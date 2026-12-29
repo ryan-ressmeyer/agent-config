@@ -1,99 +1,27 @@
-# Stage 1: Frame — Elicitation Guide
+# Framing a scientific talk
 
-Stage 1 produces `frame.md`. It is a short interview, not a dialog. Ask the four questions below, in order. Record the answers verbatim where possible. Write the file at the end. Do not start Stage 2 until the user has signed off on the file.
-
----
-
-## The four questions
-
-### Q1. Who specifically is in the room?
-
-Not "the neurobiology faculty." Specifically:
-
-- Which **subfields** are represented? (molecular neuro, systems neuro, computational, developmental, clinical…)
-- Which audience members are **expert in the speaker's specific topic**? Which are **generalists** for this topic?
-- Who are the 2–3 **most important individuals** in the room? (Committee members, target collaborators, hiring decision-makers.)
-- What is the **size** of the audience?
-
-Why this level of detail: a talk designed for "faculty" is designed for no one. A talk designed for *"15 faculty, of whom 3 work on early visual processing and 12 do not; the most important listeners are my two committee members plus the department chair"* has concrete constraints.
-
-### Q2. What does the speaker want this talk to accomplish?
-
-Concrete, not "communicate my research." Examples:
-
-- "Get my committee to sign off on proposing my dissertation."
-- "Recruit one collaborator for the behavioral extension."
-- "Signal that I'm ready for the job market."
-- "Land the core result hard enough that it gets mentioned at lunch."
-
-Multiple goals are allowed but must be ranked. The goal shapes what the core message is and how boldly it is stated.
-
-### Q3. What is the one sentence every audience member should remember?
-
-Ask for one sentence, written down, in the user's voice. Push back on:
-
-- Sentences that are actually two sentences ("we built X and showed Y").
-- Sentences that are topics not claims ("the role of LGN in active vision").
-- Sentences that are hedged into meaninglessness ("LGN may play a role in active vision").
-
-A good core message is a definite claim the user is willing to defend. (Internally you should be able to recognize one when you see it — e.g., a construction like *"X is actively reshaped by Y, which means Z is not a passive relay"* is a well-formed claim. Do **not** offer an example sentence to the user. Offering a starter, even when flagged as "rewrite in your own words," anchors the user to your phrasing and obscures whether the speaker has actually settled the message. Make them generate the sentence; only react after they do.)
-
-If the user cannot state the sentence, the talk is not ready. Iterate on this question — it often uncovers that the speaker has not yet decided what the talk is actually about. Do not paper over this by writing a sentence for them and asking them to approve it.
-
-### Q4. What is the prerequisite-knowledge map?
-
-List every concept, term, technique, or piece of context the core message *relies on*. For each, classify:
-
-- **Shared** — the audience already has this. Use freely.
-- **Build** — the audience does not have this. The talk must earn it before use.
-- **Skip** — the audience does not have this, but it is not essential to the core message. Avoid mentioning it.
-
-The **Build list** is the most important output of Stage 1. It becomes the list of stepping stones the Storyline must weave into the forward narrative.
-
-Do not let the build list blow up. If it exceeds ~6 items, the core message is probably too ambitious for the audience; revisit Q3.
-
----
-
-## What frame.md looks like
-
-```markdown
-# Frame — [Talk Title]
+Use this guide to develop `frame.md`. Start from the user's answers and project materials. Ask one unresolved question at a time. Keep the speaker's own words when recording their goal and message.
 
 ## Audience
-- Occasion: [seminar / defense / conference / faculty talk]
-- Size: [~N]
-- Subfields represented: [...]
-- Experts in this specific topic: [names or roles, count]
-- Generalists: [count]
-- Most important listeners: [2–3 names/roles]
+
+Who specifically is in the room? Identify the subfields, specialists, generalists, people outside the field and the listeners whose understanding matters most. Record the size of the audience if relevant. For each group, ask what they should understand by the end and where they may need help following the argument.
 
 ## Goal
-[One sentence, concrete.]
+
+What should the talk accomplish for the speaker? Rank competing goals. A job talk might need to demonstrate independence, while a defense might need to establish what the speaker personally built and what evidence their work made possible. The answer guides what to protect in a shorter version.
 
 ## Core message
-> [One sentence in the speaker's voice.]
 
-## Prerequisite knowledge map
+Ask the speaker for the one sentence they want everyone to remember. A list of topics or several independent claims needs another pass. Let the speaker supply the sentence. If the message is unsettled, ask what they want a listener to be able to explain afterward. Trying a particular explanation may help them decide.
 
-### Shared (audience already has)
-- [concept]
-- [concept]
+## Prerequisite knowledge
 
-### Build (talk must earn these before using)
-- [concept] — [one-line note on how / where to earn it]
-- [concept] — [...]
+For each concept the argument uses, decide whether the audience shares it, the talk must build it, or the speaker has agreed to leave it out. Identify which listeners need the explanation. The Storyline will place each required introduction before its first use. A long list can justify more explanation or a change of scope. Discuss the tradeoff before dropping a prerequisite.
 
-### Skip (not essential — avoid)
-- [concept]
-```
+## Timing constraints
 
----
+Distinguish the scheduled slot, Q&A or other reserved time, the hard speaking limit, and any shorter target or buffer the user wants. Confirm whether questions are inside the slot before subtracting time. If the speaker has a measured or preferred pace, record its basis, including whether it already accounts for pauses. Unknown values can stay unknown. A time limit alone tells you nothing about how much of a source explanation to keep.
 
-## Signals the Frame is not done
+## Review
 
-- User cannot state the core message in one sentence.
-- User has not specified which individuals matter most.
-- Build list is empty (implausible) or larger than ~6 (scope too broad).
-- Goal is "communicate my research" or similarly generic.
-
-When any of these are true, stay in Stage 1. Do not advance.
+Check that the audience, goal, message and prerequisites agree. Show the user the Frame for confirmation before treating it as the basis for the whole Storyline. A local draft remains open to revision while those decisions are pending.
