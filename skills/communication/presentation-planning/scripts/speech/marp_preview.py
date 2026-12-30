@@ -179,8 +179,8 @@ def render(args, data):
     return markup.replace("<head>", "<head>" + head, 1)
 
 
-def media_policy(root, url=None):
-    source = "'self'" if url else "file:"
-    base = url or root.as_uri() + "/"
-    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src {source} data:; media-src {source} data:; font-src data: {source}; style-src 'unsafe-inline' {source}; base-uri {source}">
+def media_policy(root):
+    """Standalone HTML reads local files. The server supplies its own policy header."""
+    base = root.as_uri() + "/"
+    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; media-src file: data:; font-src data: file:; style-src 'unsafe-inline' file:; base-uri file:">
     <base href="{html.escape(base)}">"""

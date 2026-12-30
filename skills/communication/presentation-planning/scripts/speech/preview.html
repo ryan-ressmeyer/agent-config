@@ -422,7 +422,9 @@ if (report.visual) {
     });
     syncSlide();
   };
-  frame.srcdoc = JSON.parse(byId("deck").textContent);
+  const deck = JSON.parse(byId("deck").textContent);
+  if (typeof deck === "string") frame.srcdoc = deck; // Standalone file.
+  else frame.src = deck.src;
 }
 
 </script>

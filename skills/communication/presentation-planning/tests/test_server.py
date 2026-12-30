@@ -15,7 +15,7 @@ import time
 import unittest
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 SPEECH = Path(__file__).resolve().parents[1] / "scripts" / "speech"
@@ -271,6 +271,51 @@ class LocalPreviewTests(unittest.TestCase):
             post(url)
             self.assertFalse(wait(url)["dirty"])
             self.assertIn("New edit.", (self.out / "index.html").read_text())
+
+    @unittest.skipUnless(shutil.which("marp"), "needs Marp")
+    def test_slide_page_resolves_assets_without_a_srcdoc_base(self):
+        with running(self.root, self.engine) as url:
+            self.assertFalse(wait(url)["error"])
+
+            def frame_url():
+                with urlopen(url) as reply:
+                    self.assertEqual(reply.headers["X-Frame-Options"], "DENY")
+                    page = reply.read()
+                deck = json.loads(page.partition(b'id="deck">')[2].partition(b"</script>")[0])
+                self.assertIs(type(deck), dict, "HTTP slides need their own URL for Gecko")
+                return urljoin(url, deck["src"])
+
+            slide = frame_url()
+            self.assertEqual(urljoin(slide, "figure.svg"), url + "media/figure.svg")
+            with urlopen(slide) as reply:
+                self.assertEqual(reply.headers.get_content_type(), "text/html")
+                self.assertEqual(reply.headers["X-Frame-Options"], "SAMEORIGIN")
+                policy = reply.headers["Content-Security-Policy"]
+                for rule in (
+                    "sandbox allow-same-origin",
+                    "default-src 'none'",
+                    "base-uri 'none'",
+                    "frame-ancestors 'self'",
+                    "img-src 'self' data:",
+                    "media-src 'self' data:",
+                ):
+                    self.assertIn(rule, policy)
+                self.assertNotIn("allow-scripts", policy)
+                markup = reply.read()
+                self.assertTrue(b"data-marpit-svg" in markup)
+                self.assertFalse(b"<base " in markup or b"<script" in markup)
+            self.slides.write_text(self.slides.read_text().replace("# B", "# B\nRevised figure"))
+            post(url)
+            self.assertFalse(wait(url)["error"])
+            updated = frame_url()
+            self.assertNotEqual(slide, updated)
+            with urlopen(slide) as previous, urlopen(updated) as current:
+                self.assertEqual(previous.read(), markup)
+                self.assertTrue(b"Revised figure" in current.read())
+            with self.assertRaises(HTTPError) as missing:
+                urlopen(url + "media/other.html")
+            missing.exception.close()
+            self.assertEqual(missing.exception.code, 404)
 
     @unittest.skipUnless(shutil.which("marp"), "needs Marp")
     def test_only_session_player_and_referenced_assets_are_public(self):

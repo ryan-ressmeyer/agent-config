@@ -24,6 +24,12 @@ import preview
 from preview import marp_preview
 from preview_media import media_files, send_file
 
+SLIDE_POLICY = (
+    "sandbox allow-same-origin; default-src 'none'; frame-ancestors 'self'; base-uri 'none'; "
+    "img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; "
+    "style-src 'unsafe-inline' 'self'"
+)
+
 
 def prepare(root):
     out = root / "preview"
@@ -92,6 +98,7 @@ class Session:
         self.version = 0
         self.media = {}
         self.files = {}
+        self.previous = {}
         self.checksum = None
         self.attempt = None
         self.dictionary = None
@@ -121,11 +128,15 @@ class Session:
 
     def snapshot(self, slides, folder):
         media = media_files(slides, self.root)
-        policy = marp_preview.media_policy(self.root)
-        slides = slides.replace(policy, marp_preview.media_policy(self.root, "./media/"), 1)
+        # Gecko rejects 'self' in a srcdoc policy. A real document under media/
+        # gives relative assets a same-origin URL without a <base> exception.
+        slides = slides.replace(marp_preview.media_policy(self.root), "", 1)
         version = self.version + 1
+        frame = f"media/slides-{version}.html"
         payload = (folder / "timeline.json").read_text()
-        page = preview.player_page(payload, slides, self.controls(version), f"{version}/").encode()
+        page = preview.player_page(
+            payload, {"src": frame}, self.controls(version), f"{version}/"
+        ).encode()
         # Pin a coherent audio/timeline pair while the open tab finishes listening.
         dest = self.temp / f"{version}.wav"
         dest.unlink(missing_ok=True)
@@ -136,19 +147,21 @@ class Session:
             else folder / preview.AUDIO_FILE
         )
         os.link(source, dest)
-        files = {f"{version}/narration.wav": dest, f"{version}/timeline.json": payload.encode()}
+        files = {
+            f"{version}/narration.wav": dest,
+            f"{version}/timeline.json": payload.encode(),
+            frame: slides.encode(),
+        }
         return page, media, files, checksum
 
     def install(self, page, media, files, checksum):
         self.checksum = checksum
         self.version += 1
         self.page, self.media = page, media
-        self.files.update(files)
-        for name in list(self.files):
-            if int(name.split("/")[0]) < self.version - 1:
-                stale = self.files.pop(name)
-                if isinstance(stale, Path):
-                    stale.unlink(missing_ok=True)
+        for stale in self.previous.values():
+            if isinstance(stale, Path):
+                stale.unlink(missing_ok=True)
+        self.previous, self.files = self.files, files
 
     def inputs(self):
         opts = self.options
@@ -235,13 +248,15 @@ class Handler(BaseHTTPRequestHandler):
         # Never log the private session URL or the stream of status requests.
         pass
 
-    def reply(self, code, body=b"", mime="text/plain"):
+    def reply(self, code, body=b"", mime="text/plain", *, slides=False):
         self.send_response(code)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Frame-Options", "SAMEORIGIN" if slides else "DENY")
+        if slides:
+            self.send_header("Content-Security-Policy", SLIDE_POLICY)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         if self.command != "HEAD":
@@ -270,15 +285,16 @@ class Handler(BaseHTTPRequestHandler):
         if route in ("", "index.html"):
             return self.reply(200, state.page, "text/html")
         with state.lock:
-            if route.startswith("media/"):
+            target = state.files.get(route) or state.previous.get(route)
+            root = state.temp
+            if target is None and route.startswith("media/"):
                 target = state.media.get(route[6:])
                 root = state.root
-            else:
-                target = state.files.get(route)
-                root = state.temp
         if not target:
             return self.reply(404)
         if isinstance(target, bytes):
+            if route.endswith(".html"):
+                return self.reply(200, target, "text/html", slides=True)
             return self.reply(200, target, "application/json")
         send_file(self, target, root)
 
