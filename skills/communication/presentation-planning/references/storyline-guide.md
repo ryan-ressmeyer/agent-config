@@ -39,47 +39,35 @@ A well-formed ABT should:
 
 ## The arc
 
-Use the research question to organize the evidence (Alon). The following beats describe what the audience needs to understand. They can take very different amounts of time.
+Organize the evidence around the problem the speaker tackled and what the work established. The following beats can take very different amounts of time.
 
 | Beat | What it accomplishes |
 |------|----------------------|
 | Hook | Give the audience a problem they can recognize or experience. |
 | Conflict | Show what the existing explanation or method cannot yet do. |
-| Question Pivot | Tell the audience which question the speaker pursued. |
-| Resolution | Let the audience follow the evidence that answers the question. |
-| Meaning | Return to the opening problem and explain what the answer changes. |
+| Research aim | Say what the speaker set out to build, measure or test. |
+| Resolution | Let the audience follow the evidence for each contribution. |
+| Meaning | Return to the opening problem and explain what the work changes. |
 
-### The Question Pivot
+### Introducing the speaker's work
 
-For any first-person research talk — job talk, defense, departmental seminar, lab meeting, conference talk — the audience needs an audible, visible moment where the speaker stops summarizing what the field knows and starts telling them what *they* did. Without this beat, the talk slides from "the field's current answer is incomplete" directly into method and evidence, and the audience never gets the cue that the contribution has begun. The work then diffuses across many slides instead of landing as a single planted landmark — particularly costly when the speaker is being evaluated (job talks, defenses, fellowship interviews).
+In a defense or job talk, make the move from prior work to the speaker's own work audible. State the aim in the first person using concepts the audience already understands. For example, “I wanted to measure where each neuron was sampling the image as the animal moved its eyes.” A specific research question can serve the same purpose. Use a separate slide if the audience needs time to consider it.
 
-Give the question a slide of its own between the conflict and the first piece of evidence. Let the spoken setup determine how long it takes.
+### Section headings
 
-**Form:**
+Read the headings in order. Someone scanning the outline should be able to describe the contributions. For engineering work, connect the method to the capability it enabled. For empirical work, state the relationship observed. Identify a prediction as such.
 
-- A single declarative question (the question the speaker went after) as the slide heading. First-person framing in the spoken delivery: *"I asked: how does X implement Y?"*, *"We wanted to know whether Z…"*. The question must use vocabulary the audience has already earned in Hook + Conflict — not introduce new terms.
-- Optional: a small visual inset depicting the approach/technique, so the spoken beat becomes two short sentences — *"I asked X. I did it using Y."* This lets the next slide(s) earn *why* the approach works rather than introducing the approach cold.
-- The Pivot does **not** preview the result. It plants the question and (optionally) the approach. Results belong in the dives.
-- The Pivot does **not** rehearse the prior-work review. The Conflict beat already did that work; restating it here dilutes the pivot.
-
-**When to skip:** pure tutorial talks, review talks, and meta-talks (about a method, a field, a controversy) often do not have a "this is the question I went after" beat because the speaker isn't presenting their own contribution. In those cases, omit it. For everything else, include it.
-
-**Failure modes:**
-
-- *Pivot dissolved into method slides.* The audience meets the approach, the analysis, and finally the result without ever being told what question all of that is answering. Insert a one-slide pivot before the first method slide.
-- *Pivot fused with Conflict.* The "what's missing" slide ends with "so we wondered…" and the next slide is already a method. The wondering has no slide of its own. Split it out — give the question its own slide.
-- *Pivot crowded with technique.* The slide carries the question, the approach, the species, the rig, the analysis pipeline, and a teaser of the result. Strip to the question; if you want the approach in the same beat, an inset is the cap.
-- *Pivot phrased as a topic, not a question.* "The retinogeniculate synapse during saccades" is a topic; "How does LGN implement perisaccadic gating?" is a question. The Pivot must be a question — that is what marks it as a *contribution* slide rather than a *background* slide.
+A research question can guide the choice of evidence. Put it on screen when asking it helps the audience make a prediction or understand a decision. “Does transmission still drop if we change the picture while the animal holds its gaze steady?” sets up a comparison. “How does vision work?” leaves the experiment unspecified. When the outcome is open, name the test or the alternatives.
 
 ### The data dives
 
-A data dive follows a sub-question through the evidence to its answer. Use one or several passages depending on what the audience needs to see. A simple result might need one comparison. A claim about a measurement method might need an apparatus diagram, a worked example, a control, a population result and a limitation.
+A data dive develops the evidence for one claim. Use one or several passages depending on what the audience needs to see. A simple result might need one comparison. A claim about a measurement method might need an apparatus diagram, a worked example, a control, a population result and a limitation.
 
-- Open with the part of the central question that this evidence addresses.
+- Establish why this measurement or comparison was needed.
 - Identify the actual source material. When adapting a talk, find the earlier script, figures and sequence of reveals together. When adapting a manuscript, locate the corresponding methods, captions and controls.
 - Reconstruct the explanation. How was the observation made? What is held constant? How does the listener read the axes? Which comparison changes the interpretation? Keep the parts needed to answer those questions.
 - State the result in a sentence the listener could repeat. This sentence summarizes the reasoning the audience has just seen. It cannot replace the walkthrough.
-- Bridge to the next question or the final meaning.
+- Name the observation, unresolved alternative or new capability that motivates the next step.
 
 Organize dives by what they establish. Split a dive when the next result answers a new question. A series of reveals or several checks of the same interpretation can belong together. In a long argument, add a point where listeners can rejoin.
 
@@ -109,7 +97,7 @@ This is a foreign object. The audience does not yet know why they should care. T
 
 Introduce the visual hierarchy *at the moment the talk needs it*, in the service of the question:
 
-> Slide 3 (within Hook): "The standard story is that the retina hands a clean image to LGN, which relays it to V1 for real processing. I'll show you that story is wrong at the very first relay."
+> “Signals travel from the retina through the LGN to visual cortex. If an LGN neuron fires less often, it could be receiving fewer spikes from the retina, or relaying a smaller fraction of them. We need to measure both sides of that connection.”
 
 Now the audience has the hierarchy they need, framed as a claim the speaker is about to interrogate. The concept is earned.
 
@@ -131,7 +119,7 @@ The lab-notebook order ("we did X, then Y failed, so we pivoted to Z, which gave
 
 ### Checklist
 
-- Does the talk open with a **question the audience cares about**, or with "the goal of this project was…"?
+- Can the audience recognize the problem from the opening example, demonstration or question?
 - How soon can the audience see the first piece of evidence? Check the timing when the passage is drafted.
 - Are the data dives ordered by **logical dependency** (each builds on the previous claim), or by **chronological order** (the order they were produced in the lab)?
 - Does the talk end with **the implication of the core message**, or with "Future Directions"?
@@ -153,7 +141,7 @@ If a section runs long, identify what must remain for its conclusion to be justi
 - A conclusion appears without the comparison or control needed to justify it.
 - Dives are ordered chronologically.
 - The Meaning beat is "Future Directions" with no restatement of the core message.
-- For a first-person research talk: there is no Question Pivot beat. The Conflict ends, and the next thing on the page is a method or a result. The audience never gets the "I went after this" cue.
-- The Question Pivot is phrased as a topic ("The retinogeniculate synapse"), not a question ("How does LGN implement perisaccadic gating?").
+- In a first-person research talk the audience cannot distinguish what the speaker contributed from what was already known.
+- The section headings could be exchanged between projects without anyone noticing.
 
 Bring unresolved choices to the user. Try a passage or a figure to clarify them when useful.

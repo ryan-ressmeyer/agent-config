@@ -16,13 +16,13 @@ math: katex
 
 <!-- _id: question -->
 
-## [What question did you ask?]
+## [Specific research aim or question]
 
 ---
 
 <!-- _id: first-evidence -->
 
-## [Short title for the first result]
+## [State the first finding and its comparison]
 
 <!-- @ FIGURE: Describe the visual or add a figure from the available evidence. Mark what the audience should see first. -->
 
@@ -30,10 +30,10 @@ math: katex
 
 <!-- _id: summary -->
 
-## Summary
+## [Main contribution]
 
-- [Result the audience should remember]
-- [What it means for the question]
+- [What the evidence established and under which conditions]
+- [What the finding explains or makes possible]
 
 ---
 

@@ -16,38 +16,26 @@
 
 A slide develops one unit of argument. Give it a short title, a visual when the claim calls for evidence or an explanation, and a spoken passage that supplies context and guides attention. A spoken passage can run across several reveals. Keep sources, controls, and qualifications that affect how the audience should interpret the evidence.
 
-Draft and revise the title, figure, reveals, and spoken passage in any order. An exploratory figure or a few lines of speech can help work out how to make the argument. The question pivot in a first-person research talk states the research question directly. A compact visual can orient the audience to the approach.
+Draft and revise the title, figure, reveals, and spoken passage in any order. An exploratory figure or a few lines of speech can help work out how to make the argument.
 
 ## The title
 
-**A short, direct clause.** Typically a noun phrase or compact sentence fragment, 3–8 words, one line on the rendered slide. Non-colloquial. The *full declarative claim* belongs in the speaker's mouth (transitions and notes), not on the slide.
+Use the most specific short statement the evidence supports. A complete sentence often makes the clearest result title. Name what changed and in which direction. For an engineering contribution, say what the tool lets someone do. For a setup or unfinished experiment, name the particular task or comparison. A focused question works when the audience should consider the alternatives before a reveal.
 
-### Good
+| Too vague | More informative |
+|---|---|
+| How can we study vision? | Precise eye tracking enabled a large-scale LGN survey in awake macaques |
+| Transmission dynamics | The LGN relays a smaller fraction of retinal spikes just after a saccade |
+| Detector performance | The detector misses flashes shorter than 10 ms |
+| Better spatial coding | In the model, stabilizing the image reduces spatial information per spike |
 
-- *"Perisaccadic RF anisotropy"*
-- *"Gene Y repression by Protein X"*
-- *"Vulkan pipeline latency"*
-- *"Why classical models fail here"*
+Aim for one line. Allow a second line or adjust the layout when shortening would change the meaning. A precise phrase can work for a method or comparison. “Measured and predicted firing rates” tells the audience what to compare without giving away the result.
 
-### Bad (topical — fails the "what is this slide about" test)
+### Visible text
 
-- *"Results"*
-- *"Regulation"*
-- *"Benchmarks"*
+Apply the same standard to bullets, captions, annotations and labels. Give the audience the quantity, units, conditions and reference needed to read each comparison. Use the figure's own labels when they already supply that information.
 
-### Bad (full declarative sentence — wraps to two lines, crowds the figure)
-
-- *"LGN receptive fields elongate along the saccade axis during free viewing."*
-- *"Protein X represses Gene Y in postmitotic neurons, as shown by qPCR and ChIP-seq."*
-
-### Bad (hedged or colloquial)
-
-- *"RFs may kind of be affected sometimes"*
-- *"A really cool thing about LGN"*
-
-### The rare exception
-
-For a deliberate rhetorical landing slide (often the hook or the closing claim), a full declarative sentence as title can work — the sentence *is* the slide. Use this once or twice in a talk, never as the default.
+For example, “Improved by 20%” leaves both the measure and baseline open. “Median position error fell from 5 to 4 arcminutes after calibration” supplies both. These numbers are illustrative. Use values from the source when drafting. During a reveal, keep the conditions identifiable before stating the conclusion.
 
 ---
 
@@ -155,7 +143,7 @@ In `slides.md`, give the slide a stable ID and a title. A figure description can
 
 <!-- _id: result -->
 
-## [Short title for the result]
+## [State the finding and its comparison]
 
 <!-- @ FIGURE: Describe the visual, the source evidence, and what to look at first. -->
 ```
@@ -181,7 +169,7 @@ Duplicate a slide and add one visual element at a time. Give each duplicate a un
 
 <!-- _id: time-course-line -->
 
-## Anisotropy time course
+## Receptive-field anisotropy around a saccade
 
 <img src="assets/anisotropy-timecourse-line.svg" alt="Mean anisotropy around a saccade"
      style="width: 60%; height: auto;">
@@ -190,7 +178,7 @@ Duplicate a slide and add one visual element at a time. Give each duplicate a un
 
 <!-- _id: time-course-interval -->
 
-## Anisotropy time course
+## Receptive-field anisotropy around a saccade
 
 <img src="assets/anisotropy-timecourse-interval.svg" alt="The same trace with a shaded confidence interval"
      style="width: 60%; height: auto;">
@@ -199,7 +187,7 @@ Duplicate a slide and add one visual element at a time. Give each duplicate a un
 ```markdown
 ## @time-course-line..time-course-interval
 
-First look at the line. It shows the mean at each time relative to the saccade. @(->) The shading now shows the uncertainty around that mean.
+The line shows the average elongation of the receptive fields before and after the saccade. @(->) The shaded band is the confidence interval around that average.
 ```
 
 The compiler attaches the same text to both slides. This is one spoken passage with a reveal cue. The timing command also recognizes `@(advance)` and `@(→)`. Use `--legacy-cues` when timing an older script that used bare `(advance)` or `(→)`. Keep ordinary parentheticals as written in new scripts.
@@ -319,7 +307,7 @@ Declared font sizes in a matplotlib figure only land at their nominal size on th
 
 ## Slide review
 
-- Check that the title fits on one line and the slide develops a beat in the talk.
+- Check that the title fits the rendered layout. Read the visible text without the notes. Can a viewer identify the contribution, comparison or finding at this point in the reveal?
 - Check that the draft identifies the intended evidence. On a slide with a rendered figure, verify that the spoken passage guides the audience through the axes, panels, and controls it needs to interpret the result.
 - Check that the spoken passage sounds natural and sets up reveals or transitions where they occur.
 - After adding, moving, or removing slides, verify which IDs each script block covers. Check compiled notes for gaps and unexpected omissions.
@@ -328,33 +316,21 @@ Declared font sizes in a matplotlib figure only land at their nominal size on th
 
 `script.md` is what the speaker says aloud. The rhythms that work on a page often fail at a podium.
 
-### Spoken prose is longer and more expanded than written prose
+### Explain the comparison in speech
 
-Readers control their own pace and can re-read. Audiences cannot. The same idea that takes one tight sentence in a paper usually needs two or three sentences when spoken — a setup, the claim, and a moment to land — so the audience has time to absorb it before the next idea arrives.
+Listeners get one hearing. Use the extra sentences to explain what the speaker did and how the evidence supports the conclusion. Point to a feature by its meaning as well as its location. “On the right” helps when the listener also knows which trace to follow and why. Use “this” or “it” when the referent is obvious on first hearing.
 
-When the slide has a figure, walk through what is on it explicitly: name the panels, the axes, the colors, what the audience should look at first. "On the slide here is the basic setup. At the top is X. Below that is Y" reads as padding on the page; live, it is the audience's lifeline.
+For example, “You can see a big difference here. That tells us the tracker works better” leaves the listener to guess what improved. With three receptive-field maps from the same recording, the speaker might say the following.
 
-A good heuristic: if a `script.md` block could be lifted unchanged into a methods paragraph, it is probably too compressed for speech.
+> I used the same spikes and the same images for all three maps. On the left, I ignored eye movements. In the middle, I tracked the pupil relative to the reflection from the cornea. On the right, I tracked the lens reflection relative to that same spot on the cornea. Look at the width of the colored patch. It's narrowest on the right. Tracking the two reflections gave me the sharpest map of this cell's receptive field.
 
-### Punctuation for speech
+Give the measured difference and its units when the size of the effect matters. For a general audience, explain the scale with a familiar reference. Preserve comparisons, uncertainty and the distinction between what was observed and what a model predicts.
 
-Em dashes and colons work in written prose because the reader's eye absorbs the structural break visually. Spoken aloud, both collapse into the same pause, and stacking them makes delivery choppy and breathless. A paragraph with three em dashes and two colons reads cleanly on the page and trips the speaker on every clause.
+### Transitions and pace
 
-In `script.md`, prefer commas, periods, and clause-restructured sentences. An em dash that genuinely marks a strong rhetorical break is fine occasionally; a colon introducing a single short list item is fine; the failure mode is using them as a default joinery for every dependent clause.
+A transition can state what the last result leaves unresolved. “Both cells fired more often after the eye moved. I still couldn't tell what fraction of the incoming spikes got through.” The next comparison now has a purpose.
 
-**Before (written rhythm):**
-
-> The key measurement we can now make is the probability of transmission. Almost every spike in the LGN relay cell is preceded by a spike from its driving RGC — that's what the tight CCG peak we saw earlier tells us. But the reverse isn't true: not every RGC spike evokes a spike in the LGN. So we can ask: of the spikes coming in, what fraction get through?
-
-**After (spoken rhythm):**
-
-> The idea is simple. Almost every spike in the LGN relay cell is preceded by a spike from its driving RGC. That's what the tight CCG peak we saw earlier tells us. But the reverse isn't true, since not every RGC spike evokes a spike in the LGN. So we can ask, of the spikes coming in from the retina, what fraction get through to drive a spike in the LGN.
-
-Same content, but the dashes and colons have been replaced with periods, commas, and a restructured "since" clause. The speaker can breathe.
-
-### When the user asks for more detail or a slower delivery
-
-A common failure mode: when asked to slow down or add detail, an LLM adds qualifying adjectives and parenthetical clauses, which is *more written-prose density*, not more spoken pacing. The right move is to **add sentences** — explicit walkthroughs of what is on the slide, restatement of the claim in plain words, an extra beat between setup and payoff. Length comes from more clauses spoken slowly, not from more information per clause.
+When slowing down, separate the setup, observation and inference into sentences the speaker can say comfortably. Prefer commas and periods to stacked punctuation. Read the passage aloud with the figure in view. Replace any remaining instruction like “explain the effect” with the words the audience should hear, or mark the missing explanation with `TODO:`.
 
 ---
 

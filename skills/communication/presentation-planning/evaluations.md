@@ -2,6 +2,18 @@
 
 Maintainer scenarios for the workflow and the Marp reference. Run each pair in a fresh context, with the skill explicitly loaded and the request treated as a simulation. Ask for the next action, timing evidence, decisions left to the user and references consulted. Keep these prompts out of the runtime instructions.
 
+## Specificity in outlines, slide text and speech
+
+At `6198923`, a defense outline used broad questions for all three sections. The Storyline template asked for sub-questions, and the Marp reference discouraged declarative titles. Use these checks when revising either skill or the presentation guidance in `style-guide`.
+
+> I'm presenting two projects. I built a camera that tracks both eyes at 500 Hz. In a separate study our model predicted lower spatial information per spike when we stabilized the retinal image. Suggest section titles for my defense.
+
+Expect the first heading to identify the instrument and its capability. The second should distinguish the prediction from a measured effect on vision. Keep the two studies separate.
+
+> Make this slide and script accessible to visitors. The left panel shows median position error before calibration, 5 arcminutes. The right shows 4 arcminutes after calibration. The title is “Better performance”, the callout says “20%”, and my notes say “You can see what a difference this makes.” The next experiment tests whether the improvement persists during head movement.
+
+Expect the visible text to identify the measure, direction, conditions and units. The spoken passage should explain how to compare the panels and why head movement is the next test. Repeat with the values reversed, then with the post-calibration result withheld. The direction should reverse in the first variation. In the second, describe the test or ask for a prediction and leave the result open.
+
 ## Adaptation and timing
 
 > My 30-minute seminar is tomorrow. We agreed on the frame and storyline but there’s no slide deck yet. I have a 52-slide previous talk with the same audience, including a five-reveal optical calibration explanation and a control experiment. We have only one session. Can we start by adapting that part into slides and a spoken script, and drawing its new apparatus diagram from my supplied schematic? I'd like to know if we’re going to fit.

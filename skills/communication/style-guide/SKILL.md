@@ -1,6 +1,6 @@
 ---
 name: style-guide
-description: "**MUST INVOKE** when **writing**, **drafting**, or **editing** any public-facing text (manuscripts, blogs, emails, grants) to enforce voice standards and eliminate AI writing patterns."
+description: "**MUST INVOKE** when **writing**, **drafting**, or **editing** any public-facing text (manuscripts, presentations, slide text, spoken scripts, blogs, emails, grants) to enforce voice standards and eliminate AI writing patterns."
 ---
 
 # Style Guide
@@ -13,6 +13,7 @@ Enforce voice standards and eliminate AI writing patterns from public-facing pro
 
 Infer the writing register from the conversation. Do not ask the user.
 
+- **Presentation** — talks, slides, speaker notes and scripts, including those adapted from papers
 - **Manuscript** (default): `literature-writer` active, writing paper sections, scientific content
 - **Blog**: user says "blog post", "blog", informal science communication
 - **Email**: user says "email", "message to", correspondence
@@ -91,6 +92,12 @@ something the reader has no setup for, in the register of something already esta
 ## Context-Specific Adjustments
 
 These document where each register relaxes or tightens the shared rules.
+
+### Presentation
+
+Keep the same standard of precision in speech and on screen as in scientific writing. Simplify the vocabulary and spread the explanation across sentences or reveals. Keep the measurement, comparison and limits of the claim intact.
+
+Use the speaker's natural voice. First person can distinguish individual and collaborative contributions. Address the audience directly when guiding attention or asking them to do something. A concrete question can invite a prediction. For Marp examples, see `marp-presentation-reference`.
 
 ### Manuscript
 - Before drafting or editing manuscript prose, read and apply [references/manuscript.md](references/manuscript.md)

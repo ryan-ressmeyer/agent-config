@@ -1,13 +1,13 @@
 ---
 name: marp-presentation-reference
-description: Use when a task needs facts or usage guidance about Ryan's Marp presentation format, including slides.md, script.md, slide identifiers, speaker-note routing, figures, videos, progressive reveals, themes, build tools, rendering, or editing and timing an existing deck.
+description: Use when drafting or reviewing Marp slide titles, visible text or spoken scripts, or when a task needs guidance on Ryan's Marp format, slides.md, script.md, slide identifiers, speaker-note routing, figures, videos, progressive reveals, themes, builds, rendering or timing.
 ---
 
 # Marp Presentation Reference
 
 Ryan's presentation format compiles slide content and spoken notes into a Marp deck. Use this reference when drafting, editing, or rendering a presentation. Suggest `/presentation-planning` when the user wants to develop the talk's framing and storyline collaboratively.
 
-Read [marp-conventions.md](marp-conventions.md) for slide and figure layout, progressive reveals, video controls, themes, spoken prose, and render troubleshooting.
+For wording, read [titles and visible text](marp-conventions.md#the-title) and [spoken prose](marp-conventions.md#writing-spoken-prose). The [Marp conventions](marp-conventions.md) also cover slide and figure layout, progressive reveals, video controls, themes and render troubleshooting.
 
 ## Authoring files
 

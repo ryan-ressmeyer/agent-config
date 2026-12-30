@@ -10,7 +10,7 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 **Principle.** The audience listens to the speaker and glances at the slide. They cannot read and listen at the same time — attending to one means ignoring the other (Doumont). The slide exists to do what the voice cannot: show the shape of the data, anchor a claim visually, let an audience member who zoned out recover.
 
-**Test.** If a slide, read silently without the speaker, teaches as much as the talk, the slide is doing the speaker's job. Strip words from the slide until the speaker is necessary.
+**Test.** At a glance, can a listener identify the comparison on screen? Keep the labels, units and qualifications needed to interpret it. Move extended explanation into the speech.
 
 ---
 
@@ -26,9 +26,9 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 **Principle.** Every slide makes one point and shows one visual that proves it. This is Alley's assertion-evidence structure, restated: the slide's *argument* is a conclusion, and the visual is the evidence. The PowerPoint default (topic phrase + bulleted list) is the failure mode.
 
-**Title form.** A short directive clause that names what the slide shows. The full declarative claim belongs in the speaker's mouth, not on the slide. Apply the title guidance in `marp-presentation-reference` for canonical rules and examples.
+**Title form.** Use the title and visible text guidance in `marp-presentation-reference`.
 
-**Test.** Can a reader of the slide-alone tell which claim is being made? "Results" and "Benchmarks" fail (too vague). "Protein X represses Gene Y in postmitotic neurons, as shown by qPCR" also fails (too long, visibly a sentence). "Gene Y repression by Protein X" passes — short, directive, unambiguous.
+**Test.** Once the evidence is visible, can a listener identify the finding and the part of the figure that supports it? Before a reveal, can they tell what to compare?
 
 ---
 
@@ -36,7 +36,7 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 **Principle.** The listener has a file-card memory, not a book index (Kenny Ch. 11). A novel holds attention better than a textbook because it uses flashback, re-entry, and deferred reveal. "We did X, then Y failed, so we did Z" is the #1 failure mode in scientific talks (Alon, McConnell).
 
-**Test.** Does the talk start with a question the audience cares about (hook), present a conflict (why the question is hard), and resolve it? Or does it start with "Background" and end with "Future Directions"? The former is a talk. The latter is a lab notebook read aloud.
+**Test.** Does the opening establish a problem the audience cares about? Can listeners follow why each experiment was needed and what it resolved?
 
 ---
 
@@ -62,7 +62,7 @@ Each principle is stated, then translated into a concrete test you can apply to 
 
 **Devices — optional, not required:**
 - A recurring schematic (the "home slide") that reappears between data dives. *Useful for long talks with clearly separable sections.*
-- Verbal signposting: "So we've seen that X. But the question was Y. Let me show you how X speaks to Y."
+- A spoken link between experiments. “We could now measure the movement of the eye. To reconstruct the image on the retina, we also needed to know the angle of the screen.”
 - A progressive-build overview that fills in sections as the talk progresses.
 
 **Test.** At minute 15 of a 30-minute talk, does a hypothetical zoned-out listener have a way to re-enter? If the answer requires reading the slide, it is not recovery — it is homework.
