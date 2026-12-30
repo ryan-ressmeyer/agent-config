@@ -1,0 +1,5 @@
+#!/bin/sh
+# Resolve the skill directory even when launched via ~/.local/bin/preview.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+exec uv run --script "$here/preview.py" --serve "$@"

@@ -169,8 +169,7 @@ def render(args, data):
     markup = local_fonts(markup, root, marp, data["warnings"])
     # Also sandbox the frame without allow-scripts. Keep paths relative to the source
     # deck so a figure-only edit is visible without copying the media or publishing it.
-    head = f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: data:; media-src file: data:; font-src data: file:; style-src 'unsafe-inline' file:; base-uri file:">
-    <base href="{html.escape(root.as_uri())}/">
+    head = f"""{media_policy(root)}
     <style>
     html,body,body>div {{overflow:hidden!important;margin:0;height:100%}}
     svg[data-marpit-svg] {{display:none!important}}
@@ -178,3 +177,10 @@ def render(args, data):
     [data-bespoke-marp-fragment="inactive"] {{visibility:hidden!important}}
     </style>"""
     return markup.replace("<head>", "<head>" + head, 1)
+
+
+def media_policy(root, url=None):
+    source = "'self'" if url else "file:"
+    base = url or root.as_uri() + "/"
+    return f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src {source} data:; media-src {source} data:; font-src data: {source}; style-src 'unsafe-inline' {source}; base-uri {source}">
+    <base href="{html.escape(base)}">"""

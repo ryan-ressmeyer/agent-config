@@ -125,17 +125,32 @@ def generate(data, folder, args, engine_factory):
     summarize_audio(data, audio)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False)
     (folder / "timeline.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    (folder / "index.html").write_text(player_page(payload, slides))
+    return slides
+
+
+def player_page(payload, slides, controls="", files=""):
     template = (HERE / "preview.html").read_text()
+    if files:
+        template = template.replace('"narration.wav"', f'"{files}narration.wav"').replace(
+            '"timeline.json"', f'"{files}timeline.json"'
+        )
+    template = template.replace("<!-- Preview controls -->", controls)
     assets = {
         "REPORT": payload.replace("<", r"\u003c"),
         "DECK": json.dumps(slides, ensure_ascii=False).replace("<", r"\u003c"),
         "PLAYBACK": (HERE / "playback.js").read_text() if slides else "",
     }
-    page = re.sub(r"{{(REPORT|DECK|PLAYBACK)}}", lambda m: assets[m[1]], template)
-    (folder / "index.html").write_text(page)
+    return re.sub(r"{{(REPORT|DECK|PLAYBACK)}}", lambda m: assets[m[1]], template)
 
 
-def validate_output(out):
+def validate_output(out, *, managed=False):
+    if managed:
+        marker = out / ".gitignore"
+        if out.is_symlink() or marker.is_symlink() or marker.read_bytes() != b"*\n":
+            raise ValueError(f"expected a private preview with its own .gitignore in {out}")
+        if not any((out / name).exists() or (out / name).is_symlink() for name in FILES):
+            return
     if not out.is_symlink() and (not out.exists() or (out.is_dir() and not any(out.iterdir()))):
         return
     if (
@@ -149,45 +164,54 @@ def validate_output(out):
     raise ValueError(f"choose a new output directory or an existing Kokoro preview: {out}")
 
 
-def publish(folder, out, checksum):
+def publish(folder, out, checksum, *, managed=False):
     """Serialize updates. Roll back files already replaced if any later replacement fails."""
     for name in FILES:
         (folder / name).chmod(0o600)
     lock = os.open(out.parent, os.O_DIRECTORY | os.O_RDONLY)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        validate_output(out)
+        validate_output(out, managed=managed)
         if not out.exists() or not any(out.iterdir()):
             folder.rename(out)
             return
         names = list(FILES)
-        if digest(out / AUDIO_FILE) == checksum:
+        if (out / AUDIO_FILE).exists() and digest(out / AUDIO_FILE) == checksum:
             names.remove(AUDIO_FILE)
         backups = []
         try:
             for name in names:
                 target = out / name
                 backup = folder / ("previous-" + name)
-                os.link(target, backup)
+                if target.exists():
+                    os.link(target, backup)
                 backups.append((backup, target))
                 (folder / name).replace(target)
         except BaseException:
             for backup, target in reversed(backups):
-                os.replace(backup, target)
+                if backup.exists():
+                    os.replace(backup, target)
+                else:
+                    target.unlink(missing_ok=True)
             raise
     finally:
         os.close(lock)
 
 
-def build(args, engine_factory):
-    out = args.output
-    validate_output(out)
+def measure(args):
     data = timing.report(args)
     if data["incomplete"] and not args.partial:
         gaps = [gap for row in data["passages"] for gap in row["gaps"]]
         raise ValueError(
             "incomplete selection. Choose complete passages or use --partial.\n" + "\n".join(gaps)
         )
+    return data
+
+
+def build(args, engine_factory):
+    out = args.output
+    validate_output(out)
+    data = measure(args)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Publish only after every passage, the timeline and the player have been written.
     with TemporaryDirectory(dir=out.parent) as staging:
@@ -197,17 +221,31 @@ def build(args, engine_factory):
     return data
 
 
-def main(argv=None, engine_factory=Kokoro):
-    cli = argparse.ArgumentParser(description=__doc__)
-    timing.add_arguments(cli)
-    cli.add_argument(
-        "--output", type=Path, required=True, help="private directory for this preview"
+def parser(serve=False):
+    cli = argparse.ArgumentParser(
+        prog="preview" if serve else None,
+        description="Listen to a Marp deck and refresh it locally after edits."
+        if serve
+        else __doc__,
     )
-    cli.add_argument("--title", default="Narration preview", help="heading in the local player")
+    timing.add_arguments(cli)
+    if serve:
+        cli.add_argument("--port", type=int, default=0, help="loopback port, default automatic")
+        cli.add_argument("--no-open", action="store_true", help="print the URL without opening it")
+        cli.set_defaults(marp=True)
+    else:
+        cli.add_argument(
+            "--output", type=Path, required=True, help="private directory for this preview"
+        )
+        cli.add_argument(
+            "--marp",
+            action="store_true",
+            help="synchronize slides and videos with narration using local Marp CLI",
+        )
     cli.add_argument(
-        "--marp",
-        action="store_true",
-        help="synchronize slides and videos with narration using local Marp CLI",
+        "--title",
+        default=None if serve else "Narration preview",
+        help="heading in the local player",
     )
     cli.add_argument("--voice", help="US English Kokoro voice, default am_michael")
     cli.add_argument("--speed", type=float, help="Kokoro speed, default 1")
@@ -222,8 +260,19 @@ def main(argv=None, engine_factory=Kokoro):
         action="store_true",
         help="skip whole unfinished passages and leave the total unknown",
     )
-    args = cli.parse_args(argv)
+    return cli
+
+
+def main(argv=None, engine_factory=Kokoro):
+    argv = sys.argv[1:] if argv is None else argv
+    serve = argv[:1] == ["--serve"]
+    cli = parser(serve)
+    args = cli.parse_args(argv[1:] if serve else argv)
     try:
+        if serve:
+            import preview_server
+
+            return preview_server.run(args, engine_factory)
         data = build(args, engine_factory)
         if args.json:
             print(json.dumps(data, ensure_ascii=False, allow_nan=False))

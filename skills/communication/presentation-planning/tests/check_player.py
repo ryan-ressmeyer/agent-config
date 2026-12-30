@@ -89,7 +89,7 @@ No trigger.
 """
 
 
-def exercise(root, page):
+def write_deck(root):
     slides = root / "slides.md"
     script = root / "script.md"
     slides.write_text(SLIDES)
@@ -112,6 +112,11 @@ def exercise(root, page):
         ],
         check=True,
     )
+    return slides, script
+
+
+def exercise(root, page):
+    slides, script = write_deck(root)
     out = root / "private"
     target = out / "index.html"
 

@@ -1,0 +1,93 @@
+<style>
+#live{display:flex;align-items:center;gap:.55rem 1rem;flex-wrap:wrap;color:#435d59;font:14px/1.35 system-ui,sans-serif}
+#live label{display:flex;gap:.35rem;align-items:center;cursor:pointer;font:inherit;color:inherit}
+#live input{margin:0;accent-color:#09695d}
+#live button{font:600 14px/1.35 system-ui,sans-serif;padding:.5rem .85rem;background:#09695d;color:#fff;border:none;border-radius:6px;cursor:pointer}
+#live button:enabled:hover{background:#075047}
+#live button:disabled{cursor:default;background:#e1ebe6;color:#45645c}
+#live-status{display:inline-flex;align-items:center;gap:.45rem}
+#live-status::before{content:"";background:#318167;width:.45rem;height:.45rem;border-radius:50%}
+#live-status[data-state=changed]::before{background:#bb731b}
+#live-status[data-state=busy]::before{background:#3862aa}
+#live-status[data-state=error]::before{background:#ad4923}
+#live-error:not(:empty){flex-basis:100%;max-width:min(82vw,35rem);max-height:8rem;overflow:auto;overflow-wrap:anywhere;color:#913f21;white-space:pre-wrap}
+@media(max-width:1150px){#live{order:3;width:100%}}
+</style>
+<div id="live" data-version="{{VERSION}}">
+  <span id="live-status" role="status" data-state="busy">Checking for changes…</span>
+  <button id="update" type="button" disabled>Update preview</button>
+  <label><input id="auto-update" type="checkbox" autocomplete="off">Auto-update</label>
+  <div id="live-error" role="alert"></div>
+</div>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const version = Number(document.getElementById("live").dataset.version);
+  const button = document.getElementById("update");
+  const auto = document.getElementById("auto-update");
+  const status = document.getElementById("live-status");
+  const error = document.getElementById("live-error");
+  const player = document.querySelector("audio");
+  const key = "kokoro.auto:" + location.pathname;
+  try { auto.checked = sessionStorage.getItem(key) === "yes"; } catch {}
+  auto.onchange = () => {
+    try { sessionStorage.setItem(key, auto.checked ? "yes" : "no"); } catch {}
+  };
+
+  let timer, previous, checking = false;
+  function show(message, state, details = "") {
+    status.textContent = message;
+    status.dataset.state = state;
+    error.textContent = details;
+  }
+  async function refresh(update = false) {
+    if (checking) return;
+    checking = true;
+    clearTimeout(timer);
+    let delay = 850;
+    try {
+      if (update) {
+        button.disabled = true;
+        show("Updating…", "busy");
+        const request = await fetch("update", {method:"POST"});
+        if (!request.ok && request.status !== 409) throw new Error();
+      }
+      const request = await fetch("status", {cache:"no-store"});
+      if (!request.ok) throw new Error();
+      const result = await request.json();
+      button.disabled = result.building;
+      if (result.version > version) {
+        if (!player || (player.paused && !player.seeking)) {
+          location.reload();
+          return;
+        }
+        show("Updated · Pause to switch", "ready");
+        button.disabled = true;
+        delay = 250;
+      } else if (result.building) {
+        show(version ? "Updating…" : "Building preview…", "busy");
+        delay = 400;
+      } else if (result.dirty) {
+        show("Changes detected", "changed");
+        // Wait for two matching polls. A failed attempt needs a new edit or a manual retry.
+        if (auto.checked && result.change === previous) {
+          checking = false;
+          return refresh(true);
+        }
+      } else if (result.error) {
+        show(version ? "Update failed · Previous preview kept" : "Build failed", "error", result.error);
+      } else {
+        show("Up to date", "ready");
+      }
+      previous = result.change;
+    } catch {
+      show("Disconnected · Run preview in the deck folder", "error");
+      button.disabled = true;
+      delay = 3000;
+    }
+    checking = false;
+    timer = setTimeout(refresh, delay);
+  }
+  button.onclick = () => refresh(true);
+  refresh();
+});
+</script>
