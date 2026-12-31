@@ -20,6 +20,10 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Hold this deck's directory lock through pre-build, compilation and both renders.
+exec 9<.
+flock -x 9
+
 # --- Project-specific pre-build steps (e.g. regenerating animations) go here.
 # Example:
 #   MP4="assets/some_animation.mp4"
